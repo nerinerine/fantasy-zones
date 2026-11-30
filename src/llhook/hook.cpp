@@ -22,6 +22,8 @@
 // anywway，因为这几个单例在创建之后就不再被销毁/移动
 // 所以各个函数也只需使用static变量获取一次引用即可
 
+namespace {
+
 struct UserState {
     bool isWindowMoving = false;
     bool isAltkeyPushing = false;
@@ -32,6 +34,8 @@ struct Hooks {
     HHOOK kbHook{};
     HWINEVENTHOOK winMoveHook{};
 };
+
+} // namespace
 
 void submitWindowEvent() {
     static bool isActive = false;
