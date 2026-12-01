@@ -6,3 +6,4 @@ Checks: >
   bugprone-*,
   modernize-*,
   performance-*,
+  -modernize-use-trailing-return-type
