@@ -13,14 +13,13 @@ target("fantasy_zones")
     set_languages("c++latest")
     set_kind("binary")
     set_toolchains("clang")
+    -- 去除程序运行时的命令行窗口
+    add_rules("win.sdk.application")
 
     if is_mode("debug") then
         add_defines("DEBUG")
-        add_rules("win.sdk.console")
     else
-        -- 去除程序运行时的命令行窗口
-        add_rules("win.sdk.application")
-        add_ldflags("-Wl,-entry:mainCRTStartup")
+        -- add_ldflags("-Wl,-entry:mainCRTStartup")
         -- 启用链接时优化
         -- add_cxflags("-flto")
         -- add_ldflags("-flto")
