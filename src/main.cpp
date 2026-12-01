@@ -13,13 +13,15 @@
 #include "helper/events.hpp"
 #include "helper/make_unique_with.hpp"
 
+#include "helper/stdafx.hpp"
+
 #include <windows.h>
 #include <Psapi.h>
 
 constexpr auto getEvents = etl::singleton<Events>::instance;
 
 // NOLINTNEXTLINE:fuck u micorsoft
-auto main(int argc, char **argv) -> int {
+int WINAPI _tWinMain(HINSTANCE hInst, HINSTANCE hInstPrev, LPWSTR szCmdLine, int nCmdShow) {
     // int APIENTRY WinMain(HINSTANCE hInst, HINSTANCE hInstPrev, PSTR cmdline, int cmdshow){
     std::setlocale(LC_ALL,
                    ""); //使用用户环境默认locale以使fmt可以正常打印宽字符串

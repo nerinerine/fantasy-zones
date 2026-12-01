@@ -4,6 +4,10 @@ add_requires("fmt")
 add_requires("yyjson")
 add_requires("etl")
 
+add_repositories("local-repo pkgs")
+add_requires("wtl")
+add_requires("microsoft-gsl")
+
 target("fantasy_zones")
 
     set_languages("c++latest")
@@ -33,10 +37,15 @@ target("fantasy_zones")
         set_optimize("smallest")
     end
 
+    -- 强制设置utf-8编码
+    set_encodings("utf-8")
+    add_defines("UNICODE","_UNICODE")
+
     add_packages("libsdl3")
     add_packages("fmt")
     add_packages("yyjson")
     add_packages("etl")
+    add_packages("wtl")
 
     add_headerfiles("src/**.hpp")
     add_files("src/**.cpp")
