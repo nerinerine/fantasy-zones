@@ -3,10 +3,10 @@ add_requires("libsdl3")
 add_requires("fmt")
 add_requires("yyjson")
 add_requires("etl")
+add_requires("microsoft-gsl")
 
 add_repositories("local-repo pkgs")
 add_requires("wtl")
-add_requires("microsoft-gsl")
 
 target("fantasy_zones")
 
@@ -44,6 +44,7 @@ target("fantasy_zones")
     add_packages("fmt")
     add_packages("yyjson")
     add_packages("etl")
+    add_packages("microsoft-gsl")
     add_packages("wtl")
 
     add_headerfiles("src/**.hpp")

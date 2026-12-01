@@ -1,7 +1,11 @@
 #pragma once
 #include "../helper/stdafx.hpp"
+#include <atlwinx.h>
 
-class MainFrame : public CFrameWindowImpl<MainFrame> {
+template<typename T>
+using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
+
+class MainFrame : public BorderLessWindow<MainFrame> {
   private:
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
@@ -15,8 +19,6 @@ class MainFrame : public CFrameWindowImpl<MainFrame> {
     LRESULT OnEraseBkgnd(HDC hdc);
     void moveToMousePos();
 
-    // NOLINTBEGIN(使用wtl的宏生成代码)
-
     BEGIN_MSG_MAP_EX(MainFrame)
 
     MSG_WM_CREATE(onCreate)
@@ -25,8 +27,5 @@ class MainFrame : public CFrameWindowImpl<MainFrame> {
     MSG_WM_SHOWWINDOW(onShowWindow)
     MSG_WM_ERASEBKGND(OnEraseBkgnd)
 
-    CHAIN_MSG_MAP(CFrameWindowImpl<MainFrame>)
-
     END_MSG_MAP()
-    // NOLINTEND
 };
