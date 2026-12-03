@@ -51,7 +51,12 @@ void MainFrame::moveToMousePos() {
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }
 
-LRESULT MainFrame::OnEraseBkgnd(HDC hdc) {
+LRESULT MainFrame::onEraseBkgnd(HDC hdc) {
     // TODO: 补全绘制逻辑
+    return 0;
+}
+
+LRESULT MainFrame::onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    // TODO: 补全移动逻辑
     return 0;
 }
