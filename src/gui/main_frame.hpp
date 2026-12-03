@@ -3,7 +3,7 @@
 #include <atlwinx.h>
 #include "../helper/events.hpp"
 
-template<typename T>
+template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
 
 class MainFrame : public BorderLessWindow<MainFrame> {
@@ -19,7 +19,17 @@ class MainFrame : public BorderLessWindow<MainFrame> {
     void onShowWindow(BOOL show, int lParam);
     LRESULT onEraseBkgnd(HDC hdc);
     void moveToMousePos();
-    LRESULT onSubmit(UINT uMsg,WPARAM wParam, LPARAM lParam);
+    LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+    // NOLINTBEGIN
+
+    // 关掉-Wunused-value，没办法，这依托
+    // 未使用值的表达式恰恰是为了解决老版本msvc的报警告问题
+    // 哎，哎哎
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunused-value"
+#endif
 
     BEGIN_MSG_MAP_EX(MainFrame)
 
@@ -31,4 +41,10 @@ class MainFrame : public BorderLessWindow<MainFrame> {
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
 
     END_MSG_MAP()
+
+#ifdef __clang__
+#pragma clang diagnostic pop
+#endif
+
+    // NOLINTEND
 };

@@ -8,6 +8,7 @@
 CAppModule _Module;
 
 #include "gui/main_frame.hpp"
+#include "llhook/hook_manager.hpp"
 
 #include "helper/defer/import.hpp"
 int WINAPI _tWinMain(HINSTANCE hInst,
@@ -34,6 +35,15 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     if (win.Create(nullptr) == nullptr) {
         ATLTRACE("window create failed!");
     }
+
+    auto user_state = std::make_shared<UserState>(
+        UserState{ .message_target = win.m_hWnd,
+                   .is_window_moving = false,
+                   .is_altkey_pushing = false });
+    // 这里创建hook之后就可以放着不管了
+    // loop.run的时候会自然的调用getMessage从而触发回调
+    WinEventHook event_hook{ user_state };
+    KeyboardHook keyboard_hook{ user_state };
 
     auto nRet = loop.Run();
 
