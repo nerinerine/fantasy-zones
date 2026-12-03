@@ -22,7 +22,7 @@ class KeyboardHook {
 
   private:
     static std::array<ffi_type*, 3>& getArgTypes();
-    ffi_cif m_cif;
+    std::unique_ptr<ffi_cif> m_cif;
     ffi_closure* m_closure;
     HHOOK m_hook;
     std::shared_ptr<UserState> m_user_state;

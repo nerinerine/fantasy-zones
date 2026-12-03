@@ -72,8 +72,11 @@ std::array<ffi_type *, 3> &KeyboardHook::getArgTypes() {
 }
 
 KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
-    : m_cif(), m_closure(), m_hook(), m_user_state(user_state) {
-    auto stat = ffi_prep_cif(&m_cif,
+    : m_cif(std::make_unique<ffi_cif>()),
+      m_closure(),
+      m_hook(),
+      m_user_state(user_state) {
+    auto stat = ffi_prep_cif(m_cif.get(),
                              FFI_DEFAULT_ABI,
                              getArgTypes().size(),
                              &ffi_type_pointer,
@@ -92,7 +95,7 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
     }
 
     stat = ffi_prep_closure_loc(m_closure,
-                                &m_cif,
+                                m_cif.get(),
                                 keyboardLLEventCallBack,
                                 m_user_state.get(),
                                 code_ptr);
@@ -117,6 +120,34 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
 }
 
 KeyboardHook::~KeyboardHook() {
-    UnhookWindowsHookEx(m_hook);
-    ffi_closure_free(m_closure);
+    if (m_cif) {
+        ffi_closure_free(m_closure);
+    }
+    if (m_hook) {
+        UnhookWindowsHookEx(m_hook);
+    }
+}
+
+KeyboardHook::KeyboardHook(KeyboardHook &&rhs)
+    : m_cif(std::move(rhs.m_cif)),
+      m_closure(rhs.m_closure),
+      m_hook(rhs.m_hook),
+      m_user_state(std::move(rhs.m_user_state)) {
+    rhs.m_closure = nullptr;
+    rhs.m_hook = nullptr;
+}
+
+KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) {
+    if (this == &rhs) {
+        return *this;
+    }
+
+    m_cif = std::move(rhs.m_cif);
+    m_closure = rhs.m_closure;
+    m_hook = rhs.m_hook;
+    m_user_state = std::move(rhs.m_user_state);
+
+    rhs.m_closure = nullptr;
+    rhs.m_hook = nullptr;
+    return *this;
 }
