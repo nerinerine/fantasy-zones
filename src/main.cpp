@@ -10,7 +10,6 @@ CAppModule _Module;
 #include "gui/main_frame.hpp"
 
 #include "helper/defer/import.hpp"
-// NOLINTNEXTLINE:must define like this
 int WINAPI _tWinMain(HINSTANCE hInst,
                      HINSTANCE hInstPrev,
                      LPWSTR szCmdLine,
@@ -32,10 +31,12 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
     MainFrame win;
-    if (win.CreateEx() == nullptr) {
+    if (win.Create(nullptr) == nullptr) {
         ATLTRACE("window create failed!");
     }
 
-    return 0;
+    auto nRet = loop.Run();
+
+    return nRet == 1;
 }
 #include "helper/defer/undef.hpp"

@@ -10,4 +10,7 @@
 - 加个托盘图标
 - 尝试将几个单例的部分改为依赖注入？
 
-...
+
+## 现在应当可以移除的：
+- gui.cpp/hpp
+- show_win_in_mouse_pos.cpp/hpp
