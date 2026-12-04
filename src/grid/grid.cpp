@@ -9,7 +9,7 @@
 #include <fmt/base.h>
 #include <SDL3/SDL.h>
 
-#include "../desktop_info/info.hpp"
+#include "../desktop_info/atlinfo.hpp"
 #include "gen_color.hpp"
 #include "../helper/make_unique_with.hpp"
 
@@ -102,40 +102,39 @@ auto loadConfig(const std::string_view path) -> GridList {
 }
 
 [[nodiscard]] auto DRect::innerDisplayRect() const -> SDL_FRect {
-    const auto size = getWindowSize(getScreenSize());
+    const auto size = getWindowSize(getWorkArea().Size());
 
-    const auto _innerW = static_cast<float>(size.w * w - BORDER * 2);
-    const auto _innerH = static_cast<float>(size.h * h - BORDER * 2);
+    const auto _innerW = static_cast<float>(size.cx * w - BORDER * 2);
+    const auto _innerH = static_cast<float>(size.cy * h - BORDER * 2);
 
     const auto innerW = _innerW > 0 ? _innerW : 0;
     const auto innerH = _innerH > 0 ? _innerH : 0;
 
     return {
-        .x = static_cast<float>(size.w * x + BORDER),
-        .y = static_cast<float>(size.h * y + BORDER),
+        .x = static_cast<float>(size.cx * x + BORDER),
+        .y = static_cast<float>(size.cy * y + BORDER),
         .w = innerW,
         .h = innerH,
     };
 }
 
 [[nodiscard]] auto DRect::outerDisplayRect() const -> SDL_FRect {
-    const auto size = getWindowSize(getScreenSize());
+    const auto size = getWindowSize(getWorkArea().Size());
     return {
-        .x = static_cast<float>(size.w * x),
-        .y = static_cast<float>(size.h * y),
-        .w = static_cast<float>(size.w * w),
-        .h = static_cast<float>(size.h * h),
+        .x = static_cast<float>(size.cx * x),
+        .y = static_cast<float>(size.cy * y),
+        .w = static_cast<float>(size.cx * w),
+        .h = static_cast<float>(size.cy * h),
     };
 }
 
 [[nodiscard]] auto DRect::realRect() const -> SDL_Rect {
-    const auto size = getScreenSize();
-    const auto screenPos = getScreenStartPoint();
+    const auto work_area = getWorkArea();
     return {
-        .x = static_cast<int>(screenPos.x + size.w * x),
-        .y = static_cast<int>(screenPos.y + size.h * y),
-        .w = static_cast<int>(size.w * w),
-        .h = static_cast<int>(size.h * h),
+        .x = static_cast<int>(work_area.left + work_area.Width() * x),
+        .y = static_cast<int>(work_area.top + work_area.Height() * y),
+        .w = static_cast<int>(work_area.Width() * w),
+        .h = static_cast<int>(work_area.Height() * h),
     };
 }
 

@@ -1,6 +1,6 @@
 #include "main_frame.hpp"
 
-#include "../desktop_info/info.hpp"
+#include "../desktop_info/atlinfo.hpp"
 
 MainFrame::MainFrame() : m_bMsgHandled() {
 }
@@ -34,19 +34,22 @@ void MainFrame::onShowWindow(BOOL show, int) {
 }
 
 void MainFrame::moveToMousePos() {
-    // TODO: 将这里的几个自定义的rect/point修正为CRect
-    const auto size = getScreenSize();
-    const auto screenPos = getScreenStartPoint();
-    const auto mousePos = getMousePos();
+    const auto work_area = getWorkArea();
+    auto mouse_pos = getMousePos();
     // 鼠标在当前屏幕上的位置
-    const Pos pos = { .x = mousePos.x - screenPos.x,
-                      .y = mousePos.y - screenPos.y };
-    const auto relPos = pos / size;
+    mouse_pos -= work_area.TopLeft();
+
+    const auto rel_x = static_cast<double>(mouse_pos.x) / work_area.Width();
+    const auto rel_y = static_cast<double>(mouse_pos.y) / work_area.Height();
+
     CRect winRect;
     GetWindowRect(&winRect);
-    winRect.MoveToXY(mousePos.x - static_cast<int>(winRect.Width() * relPos.x),
-                     mousePos.y -
-                         static_cast<int>(winRect.Height() * relPos.y));
+
+    // 期望的鼠标相对于窗口的位置
+    const CSize mouse_pos_in_win{ static_cast<int>(rel_x * winRect.Width()),
+                                  static_cast<int>(rel_y * winRect.Height()) };
+
+    winRect.MoveToXY(mouse_pos - mouse_pos_in_win);
 
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }

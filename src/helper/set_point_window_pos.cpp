@@ -3,7 +3,7 @@
 #include <ranges>
 
 #include <fmt/format.h>
-#include "../desktop_info/info.hpp"
+#include "../desktop_info/atlinfo.hpp"
 
 #include <windows.h>
 #include <dwmapi.h>
@@ -12,8 +12,7 @@ using std::ranges::views::iota;
 
 // 应当在sdl window隐藏后使用！！！
 void setPointWindowPos(const GridItem *grid) {
-    const auto pos = getMousePos();
-    auto pointWindow = WindowFromPoint({ .x = pos.x, .y = pos.y });
+    auto pointWindow = WindowFromPoint(getMousePos());
     if (!pointWindow) [[unlikely]] {
         fmt::println(stderr, "error:no point window");
         return;
@@ -33,22 +32,23 @@ void setPointWindowPos(const GridItem *grid) {
         return;
     }
 
-    static RECT windowRect{}; //窗口的大小
-    static RECT shadowRect{}; //算上阴影之后窗口的真实大小
+    CRect windowRect{}; //窗口的大小
+    CRect shadowRect{}; //算上阴影之后窗口的真实大小
     GetWindowRect(pointWindow, &windowRect);
     DwmGetWindowAttribute(pointWindow,
                           DWMWA_EXTENDED_FRAME_BOUNDS,
                           &shadowRect,
-                          sizeof(RECT));
-    int offsetX = shadowRect.left - windowRect.left;
-    int offsetY = shadowRect.top - windowRect.top;
+                          sizeof(CRect));
+
+    auto offset = shadowRect.TopLeft() - windowRect.TopLeft();
 
     const auto toRect = grid->targetRect.realRect();
+
     SetWindowPos(pointWindow,
                  nullptr,
-                 toRect.x - offsetX,
-                 toRect.y - offsetY,
-                 toRect.w + 2 * offsetX,
-                 toRect.h + 2 * offsetY,
+                 toRect.x - offset.cx,
+                 toRect.y - offset.cy,
+                 toRect.w + 2 * offset.cx,
+                 toRect.h + 2 * offset.cy,
                  0);
 }
