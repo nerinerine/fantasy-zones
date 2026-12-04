@@ -1,4 +1,4 @@
 #pragma once
-#include <SDL3/SDL.h>
+#include <atltypes.h>
 
-auto genColor() -> SDL_Color;
+auto genColor() -> COLORREF;

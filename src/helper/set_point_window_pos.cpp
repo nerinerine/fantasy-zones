@@ -12,19 +12,19 @@ using std::ranges::views::iota;
 
 // 应当在sdl window隐藏后使用！！！
 void setPointWindowPos(const GridItem *grid) {
-    auto pointWindow = WindowFromPoint(getMousePos());
-    if (!pointWindow) [[unlikely]] {
+    auto point_window = WindowFromPoint(getMousePos());
+    if (!point_window) [[unlikely]] {
         fmt::println(stderr, "error:no point window");
         return;
     }
-    LONG_PTR style = GetWindowLongPtr(pointWindow, GWL_STYLE);
+    LONG_PTR style = GetWindowLongPtr(point_window, GWL_STYLE);
 
     for (const auto i : iota(0, 128)) {
         if ((style & WS_THICKFRAME)) {
             break;
         }
-        pointWindow = GetParent(pointWindow);
-        style = GetWindowLongPtr(pointWindow, GWL_STYLE);
+        point_window = GetParent(point_window);
+        style = GetWindowLongPtr(point_window, GWL_STYLE);
     }
 
     if (!(style & WS_THICKFRAME)) [[unlikely]] {
@@ -32,23 +32,26 @@ void setPointWindowPos(const GridItem *grid) {
         return;
     }
 
-    CRect windowRect{}; //窗口的大小
-    CRect shadowRect{}; //算上阴影之后窗口的真实大小
-    GetWindowRect(pointWindow, &windowRect);
-    DwmGetWindowAttribute(pointWindow,
+    CRect window_rect{}; //窗口的大小
+    CRect shadow_rect{}; //算上阴影之后窗口的真实大小
+    GetWindowRect(point_window, &window_rect);
+    DwmGetWindowAttribute(point_window,
                           DWMWA_EXTENDED_FRAME_BOUNDS,
-                          &shadowRect,
+                          &shadow_rect,
                           sizeof(CRect));
 
-    auto offset = shadowRect.TopLeft() - windowRect.TopLeft();
+    const auto offset = (shadow_rect.Size() - window_rect.Size()) / 2;
+    const auto work_area = getWorkArea();
 
-    const auto toRect = grid->targetRect.realRect();
+    auto to_rect = grid->outerRect(work_area);
+    to_rect.DeflateRect(offset);
+    to_rect.MoveToXY(shadow_rect.TopLeft()); //重设原点以防出现阴影不对称的问题
 
-    SetWindowPos(pointWindow,
+    SetWindowPos(point_window,
                  nullptr,
-                 toRect.x - offset.cx,
-                 toRect.y - offset.cy,
-                 toRect.w + 2 * offset.cx,
-                 toRect.h + 2 * offset.cy,
+                 to_rect.left,
+                 to_rect.top,
+                 to_rect.Width(),
+                 to_rect.Height(),
                  0);
 }
