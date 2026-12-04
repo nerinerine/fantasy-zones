@@ -17,7 +17,7 @@ class MainFrame : public BorderLessWindow<MainFrame> {
     void onDestroy();
     void onTimer(UINT_PTR uTimerID);
     void onShowWindow(BOOL show, int lParam);
-    LRESULT onEraseBkgnd(HDC hdc);
+    LRESULT onPaint(HDC hdc);
     void moveToMousePos();
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -37,7 +37,9 @@ class MainFrame : public BorderLessWindow<MainFrame> {
     MSG_WM_DESTROY(onDestroy)
     MSG_WM_TIMER(onTimer)
     MSG_WM_SHOWWINDOW(onShowWindow)
-    MSG_WM_ERASEBKGND(onEraseBkgnd)
+    // 设置为不在重绘时擦除背景
+    MSG_WM_ERASEBKGND([](HDC)->LRESULT{return true;})
+    MSG_WM_PAINT(onPaint)
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
 
     END_MSG_MAP()

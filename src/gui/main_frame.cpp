@@ -34,6 +34,7 @@ void MainFrame::onShowWindow(BOOL show, int) {
 }
 
 void MainFrame::moveToMousePos() {
+    // TODO: 缩放窗口适应新的屏幕分辨率
     const auto work_area = getWorkArea();
     auto mouse_pos = getMousePos();
     // 鼠标在当前屏幕上的位置
@@ -54,7 +55,7 @@ void MainFrame::moveToMousePos() {
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }
 
-LRESULT MainFrame::onEraseBkgnd(HDC hdc) {
+LRESULT MainFrame::onPaint(HDC hdc) {
     // TODO: 补全绘制逻辑
     return 0;
 }
