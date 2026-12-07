@@ -1,6 +1,7 @@
 #include "main_frame.hpp"
 
 #include "../desktop_info/atlinfo.hpp"
+#include "../helper/resize.hpp"
 
 MainFrame::MainFrame() : m_bMsgHandled() {
 }
@@ -34,8 +35,9 @@ void MainFrame::onShowWindow(BOOL show, int) {
 }
 
 void MainFrame::moveToMousePos() {
-    // TODO: 缩放窗口适应新的屏幕分辨率
+    // 当前的屏幕矩形
     const auto work_area = getWorkArea();
+    // 鼠标的绝对位置
     auto mouse_pos = getMousePos();
     // 鼠标在当前屏幕上的位置
     mouse_pos -= work_area.TopLeft();
@@ -51,6 +53,7 @@ void MainFrame::moveToMousePos() {
                                   static_cast<int>(rel_y * winRect.Height()) };
 
     winRect.MoveToXY(mouse_pos - mouse_pos_in_win);
+    resize(winRect, getWindowSize(work_area.Size()));
 
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }
