@@ -1,6 +1,7 @@
 #include "gen_color.hpp"
 #include <cassert>
 #include <cmath>
+#include <span>
 
 constexpr double HUE_OFFSET = 21;
 constexpr double SAT = 0.4;
@@ -61,4 +62,15 @@ auto genColor() -> COLORREF {
         hue -= A_ROUND;
     }
     return col;
+}
+
+auto mixColor(COLORREF src, COLORREF dst, double alpha) -> COLORREF {
+    // 对于每个颜色分量，在dst（下层）完全不透明时，存在：
+    // 结果=上层颜色分量*alpha+下层颜色分量*(1−alpha)
+    return RGB(static_cast<BYTE>(GetRValue(dst) +
+                                 alpha * (GetRValue(src) - GetRValue(dst))),
+               static_cast<BYTE>(GetGValue(dst) +
+                                 alpha * (GetGValue(src) - GetGValue(dst))),
+               static_cast<BYTE>(GetBValue(dst) +
+                                 alpha * (GetBValue(src) - GetBValue(dst))));
 }
