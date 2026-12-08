@@ -2,22 +2,28 @@
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
 #include "../helper/events.hpp"
+#include "../config/config.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
 
-class MainFrame : public BorderLessWindow<MainFrame> {
+class MainFrame final : public BorderLessWindow<MainFrame> {
   public:
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame();
+    MainFrame(std::unique_ptr<Config> config);
+    MainFrame(const MainFrame &rhs);
+    MainFrame(MainFrame &&rhs);
+    MainFrame &operator=(const MainFrame &rhs);
+    MainFrame &operator=(MainFrame &&rhs);
+    ~MainFrame() override = default;
+
     LRESULT onCreate(LPCREATESTRUCT lpcs);
     void onDestroy();
     void onTimer(UINT_PTR uTimerID);
     void onShowWindow(BOOL show, int lParam);
     LRESULT onPaint(HDC hdc);
-    void moveToMousePos();
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
     // NOLINTBEGIN
@@ -49,5 +55,6 @@ class MainFrame : public BorderLessWindow<MainFrame> {
 
     // NOLINTEND
   private:
-
+    void moveToMousePos();
+    std::unique_ptr<Config> m_config;
 };
