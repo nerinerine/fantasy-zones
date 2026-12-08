@@ -1,6 +1,6 @@
 #pragma once
 #include <vector>
-#include <string_view>
+
 #include "../helper/stdafx.hpp"
 #include <gdiplusenums.h>
 #include <gdiplustypes.h>
@@ -35,5 +35,3 @@ class GridItem {
 };
 
 using GridList = std::vector<GridItem>;
-
-auto loadConfig(const std::string_view path) -> GridList;
