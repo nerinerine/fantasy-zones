@@ -4,4 +4,10 @@
 
 struct Config;
 
-auto loadConfig(const std::string_view path) -> std::unique_ptr<Config>;
+struct ConfigDeleter {
+    void operator()(Config *cfg) noexcept;
+};
+
+using ConfigHandle = std::unique_ptr<Config, ConfigDeleter>;
+
+auto loadConfig(const std::string_view path) -> ConfigHandle;

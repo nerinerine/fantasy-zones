@@ -9,15 +9,20 @@ CAppModule _Module;
 
 #include "gui/main_frame.hpp"
 #include "llhook/hook_manager.hpp"
+#include "config/config.hpp"
 
 #include "helper/defer/import.hpp"
 int WINAPI _tWinMain(HINSTANCE hInst,
                      HINSTANCE hInstPrev,
                      LPWSTR szCmdLine,
                      int nCmdShow) {
-    // int APIENTRY WinMain(HINSTANCE hInst, HINSTANCE hInstPrev, PSTR cmdline, int cmdshow){
     std::setlocale(LC_ALL,
                    ""); //使用用户环境默认locale以使fmt可以正常打印宽字符串
+
+    auto conf = loadConfig("./setting.json");
+    if (!conf) {
+        return -1;
+    }
 
     HRESULT hRes = ::CoInitialize(nullptr);
     ATLASSERT(SUCCEEDED(hRes));
@@ -31,7 +36,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     _Module.AddMessageLoop(&loop);
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
-    MainFrame win;
+    MainFrame win{ std::move(conf) };
     if (win.Create(nullptr) == nullptr) {
         ATLTRACE("window create failed!");
     }

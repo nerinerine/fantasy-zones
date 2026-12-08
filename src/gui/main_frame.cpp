@@ -2,14 +2,14 @@
 
 #include "../config/config_detail.hpp"
 
-MainFrame::MainFrame(std::unique_ptr<Config> config)
+MainFrame::MainFrame(ConfigHandle config)
     : BorderLessWindow<MainFrame>(),
       m_bMsgHandled(),
       m_config(std::move(config)) {
 }
 
 MainFrame::MainFrame(const MainFrame &rhs)
-    : MainFrame(std::make_unique<Config>(*(rhs.m_config))) {
+    : MainFrame(ConfigHandle(new Config(*(rhs.m_config)), {})) {
 }
 
 MainFrame::MainFrame(MainFrame &&rhs) : MainFrame(std::move(rhs.m_config)) {

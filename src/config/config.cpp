@@ -62,7 +62,7 @@ UNIQUE_DELETER(YYjsonDeleter, yyjson_doc_free)
 
 } // namespace
 
-auto loadConfig(const std::string_view path) -> std::unique_ptr<Config> {
+auto loadConfig(const std::string_view path) -> ConfigHandle {
     GridList grids{};
     grids.reserve(PRE_RESERVE_SIZE);
 
@@ -95,7 +95,7 @@ auto loadConfig(const std::string_view path) -> std::unique_ptr<Config> {
         grids.emplace_back(genGridWith(configItem));
     }
     grids.shrink_to_fit();
-    return std::make_unique<Config>(grids);
+    return ConfigHandle(new Config{ grids }, {});
 }
 
 auto unwrapConfig(const Config &conf) -> const GridList & {

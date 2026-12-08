@@ -12,7 +12,7 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame(std::unique_ptr<Config> config);
+    MainFrame(ConfigHandle config);
     MainFrame(const MainFrame &rhs);
     MainFrame(MainFrame &&rhs);
     MainFrame &operator=(const MainFrame &rhs);
@@ -56,5 +56,5 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     // NOLINTEND
   private:
     void moveToMousePos();
-    std::unique_ptr<Config> m_config;
+    ConfigHandle m_config;
 };
