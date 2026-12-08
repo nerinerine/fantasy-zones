@@ -19,7 +19,7 @@ struct UserState {
 
 void submitWindowEvent(UserState &user_state);
 
-class KeyboardHook {
+class KeyboardHook final {
   public:
     KeyboardHook(std::shared_ptr<UserState> &user_state);
     KeyboardHook(const KeyboardHook &) = delete;
@@ -37,7 +37,7 @@ class KeyboardHook {
     std::shared_ptr<UserState> m_user_state;
 };
 
-class WinEventHook {
+class WinEventHook final {
   public:
     WinEventHook(std::shared_ptr<UserState> &user_state);
     WinEventHook(const WinEventHook &) = delete;
