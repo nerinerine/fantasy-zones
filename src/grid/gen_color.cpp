@@ -1,7 +1,6 @@
 #include "gen_color.hpp"
 #include <cassert>
 #include <cmath>
-#include <span>
 
 constexpr double HUE_OFFSET = 21;
 constexpr double SAT = 0.4;

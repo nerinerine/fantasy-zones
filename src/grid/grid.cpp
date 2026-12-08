@@ -92,7 +92,8 @@ std::array<CPoint, 2> calc_shadow_line(const ShadowLineCtx &ctx) {
     return { CPoint{ x1, y1 }, CPoint{ x2, y2 } };
 }
 
-std::vector<CPoint> GridItem::calcPoints(const CRect &calc_area) const {
+[[nodiscard]] std::vector<CPoint> GridItem::calcPoints(
+    const CRect &calc_area) const {
     auto inner = innerRect(calc_area);
     const int lineCount = floor(
         static_cast<double>(inner.Width() + inner.Height()) / SHADOW_SPACE);

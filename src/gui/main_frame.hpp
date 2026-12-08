@@ -7,11 +7,10 @@ template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
 
 class MainFrame : public BorderLessWindow<MainFrame> {
-  private:
+  public:
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-  public:
     MainFrame();
     LRESULT onCreate(LPCREATESTRUCT lpcs);
     void onDestroy();
@@ -25,7 +24,7 @@ class MainFrame : public BorderLessWindow<MainFrame> {
 
     // 关掉-Wunused-value，没办法，这依托
     // 未使用值的表达式恰恰是为了解决老版本msvc的报警告问题
-    // 哎，哎哎
+    // 呜，苦呀西~
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-value"
@@ -38,7 +37,7 @@ class MainFrame : public BorderLessWindow<MainFrame> {
     MSG_WM_TIMER(onTimer)
     MSG_WM_SHOWWINDOW(onShowWindow)
     // 设置为不在重绘时擦除背景
-    MSG_WM_ERASEBKGND([](HDC)->LRESULT{return true;})
+    MSG_WM_ERASEBKGND([](HDC) -> LRESULT { return true; })
     MSG_WM_PAINT(onPaint)
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
 
@@ -49,4 +48,6 @@ class MainFrame : public BorderLessWindow<MainFrame> {
 #endif
 
     // NOLINTEND
+  private:
+
 };

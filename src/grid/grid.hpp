@@ -24,7 +24,7 @@ class GridItem {
     void hilightGrid(const CRect &calc_area, WTL::CPaintDC &hdc);
 
   private:
-    std::vector<CPoint> calcPoints(const CRect &calc_area) const;
+    [[nodiscard]] std::vector<CPoint> calcPoints(const CRect &calc_area) const;
     static HBRUSH &oldBrush();
     static HPEN &oldPen();
     double m_shadow_offset;
