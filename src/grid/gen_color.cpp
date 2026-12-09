@@ -56,10 +56,7 @@ auto mapHSV(const HSVColor &color) -> COLORREF {
 auto genColor() -> COLORREF {
     static double hue = 0;
     const auto col = mapHSV({ .h = hue, .s = SAT, .v = VAL });
-    hue += HUE_OFFSET;
-    if (hue > A_ROUND) [[unlikely]] {
-        hue -= A_ROUND;
-    }
+    hue = std::fmod(hue + HUE_OFFSET, A_ROUND);
     return col;
 }
 
