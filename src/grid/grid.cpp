@@ -10,15 +10,34 @@ GridItem::GridItem(const RectF &hit_rect)
     COLORREF border_color(genColor());
     COLORREF inner_color(mixColor(border_color, WHITE, MIX_ALPHA));
     m_border_pen = CreatePen(PS_INSIDEFRAME, BORDER, border_color);
-    m_shadow_pen = CreatePen(PS_INSIDEFRAME, SHADOW_WIDTH, border_color);
     m_brush = CreateSolidBrush(inner_color);
 }
 
-HBRUSH &GridItem::oldBrush() {
-    static HBRUSH val{};
-    return val;
-};
-HPEN &GridItem::oldPen() {
-    static HPEN val{};
-    return val;
+[[nodiscard]] auto GridItem::innerRect(const CRect &calc_area) const -> CRect {
+    CRect ret = outerRect(calc_area);
+    ret.InflateRect(-BORDER, -BORDER);
+    if (ret.Width() < 0) {
+        ret.right = ret.left;
+    }
+    if (ret.Height() < 0) {
+        ret.bottom = ret.top;
+    }
+    return ret;
+}
+
+[[nodiscard]] auto GridItem::outerRect(const CRect &calc_area) const -> CRect {
+    return { static_cast<LONG>(m_hit_rect.GetLeft() *
+                               static_cast<REAL>(calc_area.left)),
+             static_cast<LONG>(m_hit_rect.GetTop() *
+                               static_cast<REAL>(calc_area.top)),
+             static_cast<LONG>(m_hit_rect.GetRight() *
+                               static_cast<REAL>(calc_area.right)),
+             static_cast<LONG>(m_hit_rect.GetBottom() *
+                               static_cast<REAL>(calc_area.bottom)) };
+}
+
+void GridItem::draw(const CRect &calc_area, WTL::CPaintDC &hdc) const {
+    hdc.SelectPen(m_border_pen);
+    hdc.SelectBrush(m_brush);
+    hdc.Rectangle(outerRect(calc_area));
 }

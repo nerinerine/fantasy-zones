@@ -17,21 +17,44 @@ class GridItem {
     // 计算外部矩形
     [[nodiscard]] auto outerRect(const CRect &calc_area) const -> CRect;
 
-    static void startDraw(WTL::CPaintDC &hdc);
-    static void endDraw(WTL::CPaintDC &hdc);
-
-    void drawGrid(const CRect &calc_area, WTL::CPaintDC &hdc) const;
-    void hilightGrid(const CRect &calc_area, WTL::CPaintDC &hdc);
+    void draw(const CRect &calc_area, WTL::CPaintDC &hdc) const;
 
   private:
-    [[nodiscard]] std::vector<CPoint> calcPoints(const CRect &calc_area) const;
-    static HBRUSH &oldBrush();
-    static HPEN &oldPen();
     double m_shadow_offset;
     RectF m_hit_rect;
     CPen m_border_pen;
-    CPen m_shadow_pen;
     CBrush m_brush;
 };
 
 using GridList = std::vector<GridItem>;
+
+class DrawHandle {
+    // TODO: 重构为非单例模式
+  public:
+    static void startDraw(WTL::CPaintDC &hdc);
+    static void endDraw(WTL::CPaintDC &hdc);
+
+  private:
+    static HBRUSH &oldBrush();
+    static HPEN &oldPen();
+};
+
+class HilightRect {
+  public:
+    static constexpr int BORDER = GridItem::BORDER;
+    static constexpr int SHADOW_STEP = GridItem::SHADOW_STEP;
+    static constexpr int SHADOW_WIDTH = GridItem::SHADOW_WIDTH;
+    static constexpr int SHADOW_SPACE = GridItem::SHADOW_SPACE;
+    static constexpr COLORREF COLOR = 0x769ff0;
+
+    HilightRect(const CRect &rect);
+
+    void draw(WTL::CPaintDC &hdc);
+
+  private:
+    [[nodiscard]] std::vector<CPoint> calcPoints() const;
+    CRect m_rect;
+    double m_shadow_offset;
+    CPen m_border_pen;
+    CPen m_shadow_pen;
+};
