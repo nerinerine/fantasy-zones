@@ -13,9 +13,9 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     static constexpr UINT TICK_RATE = 20;
 
     MainFrame(ConfigHandle config);
-    MainFrame(const MainFrame &rhs);
+    MainFrame(const MainFrame &rhs) = delete;
     MainFrame(MainFrame &&rhs);
-    MainFrame &operator=(const MainFrame &rhs);
+    MainFrame &operator=(const MainFrame &rhs) = delete;
     MainFrame &operator=(MainFrame &&rhs);
     ~MainFrame() override = default;
 
