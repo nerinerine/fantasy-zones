@@ -3,6 +3,8 @@
 #include "../desktop_info/atlinfo.hpp"
 #include "../helper/resize.hpp"
 
+#include <fmt/format.h>
+
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
     SetTimer(TIMER_ID, TICK_RATE);
 
@@ -37,14 +39,13 @@ void MainFrame::moveToMousePos() {
     const auto rel_y = static_cast<double>(mouse_pos.y) / work_area.Height();
 
     CRect winRect;
-    GetWindowRect(&winRect);
+    resize(winRect, getWindowSize(work_area.Size()));
 
     // 期望的鼠标相对于窗口的位置
     const CSize mouse_pos_in_win{ static_cast<int>(rel_x * winRect.Width()),
                                   static_cast<int>(rel_y * winRect.Height()) };
 
     winRect.MoveToXY(mouse_pos - mouse_pos_in_win);
-    resize(winRect, getWindowSize(work_area.Size()));
 
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }

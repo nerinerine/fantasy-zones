@@ -23,10 +23,6 @@ LRESULT MainFrame::onPaint(HDC hdc) {
     CRect area{};
     GetClientRect(area);
 
-    // 绘制背景
-    stdr::for_each(grids,
-                   [&area, &dc](const GridItem &i) { i.draw(area, dc); });
-
     // 计算高亮的大小
     auto mouse_pos = getMousePos();
     ScreenToClient(&mouse_pos);
@@ -49,6 +45,11 @@ LRESULT MainFrame::onPaint(HDC hdc) {
                                                  return lhs | rhs;
                                              });
 
+    // 绘制背景
+    stdr::for_each(grids,
+                   [&area, &dc](const GridItem &i) { i.draw(area, dc); });
+
+    // 绘制高亮
     merged_grid.and_then(
         [this, &dc](const CRect &merged_grid) -> std::optional<CRect> {
             m_hilight = merged_grid;
