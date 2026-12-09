@@ -13,6 +13,24 @@ GridItem::GridItem(const RectF &hit_rect)
     m_brush = CreateSolidBrush(inner_color);
 }
 
+GridItem::GridItem(GridItem &&rhs)
+    : m_hit_rect(rhs.m_hit_rect),
+      m_border_pen(nullptr),
+      m_brush(nullptr),
+      m_shadow_offset(0) {
+    m_border_pen.Attach(rhs.m_border_pen.Detach());
+    m_brush.Attach(rhs.m_brush.Detach());
+}
+
+GridItem &GridItem::operator=(GridItem &&rhs) {
+    if (this == &rhs) {
+        return *this;
+    }
+    m_border_pen.Attach(rhs.m_border_pen.Detach());
+    m_brush.Attach(rhs.m_brush.Detach());
+    return *this;
+}
+
 [[nodiscard]] auto GridItem::innerRect(const CRect &calc_area) const -> CRect {
     CRect ret = outerRect(calc_area);
     ret.InflateRect(-BORDER, -BORDER);

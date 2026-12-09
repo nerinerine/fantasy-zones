@@ -101,7 +101,7 @@ auto loadConfig(const std::string_view path) -> ConfigHandle {
         grids.emplace_back(genGridWith(config_item));
     }
     grids.shrink_to_fit();
-    return ConfigHandle(new Config{ grids }, {});
+    return ConfigHandle(new Config{ std::move(grids) }, {});
 }
 
 auto unwrapConfig(const Config &conf) -> const GridList & {

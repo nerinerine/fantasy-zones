@@ -5,13 +5,16 @@
 #include <gdiplusenums.h>
 #include <gdiplustypes.h>
 
-class GridItem {
+class GridItem final {
   public:
     static constexpr int BORDER = 5;
-    static constexpr int SHADOW_STEP = 1;
-    static constexpr int SHADOW_WIDTH = 1;
-    static constexpr int SHADOW_SPACE = 8;
+
     GridItem(const RectF &hit_rect);
+    GridItem(const GridItem &) = delete;
+    GridItem(GridItem &&);
+    GridItem &operator=(const GridItem &) = delete;
+    GridItem &operator=(GridItem &&);
+    ~GridItem() = default;
     // 计算内部矩形
     [[nodiscard]] auto innerRect(const CRect &calc_area) const -> CRect;
     // 计算外部矩形
@@ -22,6 +25,9 @@ class GridItem {
   private:
     double m_shadow_offset;
     RectF m_hit_rect;
+    // 这俩类怎么是只能移动不能拷贝的啊（恼）
+    // 我要报警了！
+    // TMraii类给我写好了啊！
     CPen m_border_pen;
     CBrush m_brush;
 };
@@ -42,9 +48,9 @@ class DrawHandle {
 class HilightRect {
   public:
     static constexpr int BORDER = GridItem::BORDER;
-    static constexpr int SHADOW_STEP = GridItem::SHADOW_STEP;
-    static constexpr int SHADOW_WIDTH = GridItem::SHADOW_WIDTH;
-    static constexpr int SHADOW_SPACE = GridItem::SHADOW_SPACE;
+    static constexpr int SHADOW_STEP = 1;
+    static constexpr int SHADOW_WIDTH = 1;
+    static constexpr int SHADOW_SPACE = 8;
     static constexpr COLORREF COLOR = 0x769ff0;
 
     HilightRect(const CRect &rect);
