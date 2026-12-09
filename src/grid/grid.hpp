@@ -51,7 +51,7 @@ class HilightRect {
     static constexpr int SHADOW_STEP = 1;
     static constexpr int SHADOW_WIDTH = 1;
     static constexpr int SHADOW_SPACE = 8;
-    static constexpr COLORREF COLOR = 0x769ff0;
+    static constexpr COLORREF COLOR = RGB(118, 159, 240);
 
     HilightRect(const CRect &rect);
     HilightRect(const HilightRect &) = delete;

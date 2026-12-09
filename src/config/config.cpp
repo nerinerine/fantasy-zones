@@ -10,7 +10,7 @@ constexpr size_t PRE_RESERVE_SIZE = 64;
 
 namespace {
 void configRectFWith(RectF *const hit_rect, yyjson_val *config_item) {
-    if (yyjson_is_obj(config_item)) {
+    if (!yyjson_is_obj(config_item)) {
         return;
     }
     // 一些模板代码

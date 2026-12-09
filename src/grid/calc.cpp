@@ -21,7 +21,7 @@ std::array<CPoint, 2> calc_shadow_line(const ShadowLineCtx &ctx) {
     const auto &x = path->left;
     const auto &y = path->top;
 
-    const auto x1 = pos > w ? x + w : w + pos;
+    const auto x1 = pos > w ? x + w : x + pos;
     const auto y1 = pos > w ? pos - w + y : y;
 
     const auto x2 = pos > h ? pos - h + x : x;

@@ -45,14 +45,18 @@ GridItem &GridItem::operator=(GridItem &&rhs) {
 }
 
 [[nodiscard]] auto GridItem::outerRect(const CRect &calc_area) const -> CRect {
-    return { static_cast<LONG>(m_hit_rect.GetLeft() *
-                               static_cast<REAL>(calc_area.left)),
-             static_cast<LONG>(m_hit_rect.GetTop() *
-                               static_cast<REAL>(calc_area.top)),
-             static_cast<LONG>(m_hit_rect.GetRight() *
-                               static_cast<REAL>(calc_area.right)),
-             static_cast<LONG>(m_hit_rect.GetBottom() *
-                               static_cast<REAL>(calc_area.bottom)) };
+    return { calc_area.left +
+                 static_cast<LONG>(m_hit_rect.GetLeft() *
+                                   static_cast<REAL>(calc_area.Width())),
+             calc_area.top +
+                 static_cast<LONG>(m_hit_rect.GetTop() *
+                                   static_cast<REAL>(calc_area.Height())),
+             calc_area.left +
+                 static_cast<LONG>(m_hit_rect.GetRight() *
+                                   static_cast<REAL>(calc_area.Width())),
+             calc_area.top +
+                 static_cast<LONG>(m_hit_rect.GetBottom() *
+                                   static_cast<REAL>(calc_area.Height())) };
 }
 
 void GridItem::draw(const CRect &calc_area, WTL::CPaintDC &hdc) const {
