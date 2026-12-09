@@ -44,28 +44,3 @@ class DrawHandle {
     static HBRUSH &oldBrush();
     static HPEN &oldPen();
 };
-
-class HilightRect {
-  public:
-    static constexpr int BORDER = GridItem::BORDER;
-    static constexpr int SHADOW_STEP = 1;
-    static constexpr int SHADOW_WIDTH = 2;
-    static constexpr int SHADOW_SPACE = 8;
-    static constexpr COLORREF COLOR = RGB(118, 159, 240);
-
-    HilightRect(const CRect &rect);
-    HilightRect(const HilightRect &) = delete;
-    HilightRect(HilightRect &&);
-    HilightRect &operator=(const HilightRect &) = delete;
-    HilightRect &operator=(HilightRect &&);
-    ~HilightRect() = default;
-
-    void draw(WTL::CPaintDC &hdc);
-
-  private:
-    [[nodiscard]] std::vector<CPoint> calcPoints() const;
-    CRect m_rect;
-    double m_shadow_offset;
-    CPen m_border_pen;
-    CPen m_shadow_pen;
-};
