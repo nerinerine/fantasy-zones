@@ -6,7 +6,7 @@ HilightRect::HilightRect(const CRect &rect)
     : m_rect(rect),
       m_shadow_offset(0),
       m_border_pen(CreatePen(PS_INSIDEFRAME, BORDER, COLOR)),
-      m_shadow_pen(CreatePen(PS_INSIDEFRAME, SHADOW_WIDTH, COLOR)) {
+      m_shadow_pen(CreatePen(PS_SOLID, SHADOW_WIDTH, COLOR)) {
 }
 
 HilightRect::HilightRect(HilightRect &&rhs)
@@ -36,6 +36,7 @@ void HilightRect::draw(WTL::CPaintDC &hdc) {
     hdc.Rectangle(m_rect);
 
     // 绘制内部
+    hdc.SelectPen(m_shadow_pen);
     auto points = calcPoints();
     std::vector<DWORD> point_counts(points.size() / 2, 2ul);
     hdc.PolyPolyline(points.data(),

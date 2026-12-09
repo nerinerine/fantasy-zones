@@ -49,7 +49,7 @@ class HilightRect {
   public:
     static constexpr int BORDER = GridItem::BORDER;
     static constexpr int SHADOW_STEP = 1;
-    static constexpr int SHADOW_WIDTH = 1;
+    static constexpr int SHADOW_WIDTH = 2;
     static constexpr int SHADOW_SPACE = 8;
     static constexpr COLORREF COLOR = RGB(118, 159, 240);
 

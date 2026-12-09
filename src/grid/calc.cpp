@@ -1,6 +1,7 @@
 #include "grid.hpp"
 
 #include <ranges>
+#include <cmath>
 
 namespace stdr = std::ranges;
 namespace stdv = stdr::views;
@@ -32,13 +33,19 @@ std::array<CPoint, 2> calc_shadow_line(const ShadowLineCtx &ctx) {
 } // namespace
 
 [[nodiscard]] std::vector<CPoint> HilightRect::calcPoints() const {
-    const int lineCount = floor(
-        static_cast<double>(m_rect.Width() + m_rect.Height()) / SHADOW_SPACE);
+    auto inner = m_rect;
+    // 不减去这一部分的话shadow的边缘会“刺”出去
+    inner.InflateRect(-SHADOW_WIDTH, -SHADOW_WIDTH);
+
+    const int lineCount = std::floor(
+        static_cast<double>(inner.Width() + inner.Height()) / SHADOW_SPACE);
+
     std::vector<CPoint> points{};
-    auto r_point = stdv::iota(0, lineCount) | stdv::transform([this](int i) {
+    auto r_point = stdv::iota(0, lineCount) |
+                   stdv::transform([this, &inner](int i) {
                        const auto pos = static_cast<int>(i * SHADOW_SPACE +
                                                          m_shadow_offset);
-                       return calc_shadow_line({ .pos = pos, .path = &m_rect });
+                       return calc_shadow_line({ .pos = pos, .path = &inner });
                    }) |
                    stdv::join;
 
