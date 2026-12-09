@@ -1,4 +1,5 @@
 #pragma once
+#include <optional>
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
 #include "../helper/events.hpp"
@@ -61,4 +62,5 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     void moveToMousePos();
     ConfigHandle m_config;
     HilightRect m_hilight;
+    std::optional<CRect> m_target_area;
 };

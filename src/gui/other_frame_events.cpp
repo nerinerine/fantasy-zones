@@ -3,8 +3,6 @@
 #include "../desktop_info/atlinfo.hpp"
 #include "../helper/resize.hpp"
 
-#include <fmt/format.h>
-
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
     SetTimer(TIMER_ID, TICK_RATE);
 
@@ -54,9 +52,4 @@ void MainFrame::onShowWindow(BOOL show, int) {
     if (show) {
         moveToMousePos();
     }
-}
-
-LRESULT MainFrame::onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam) {
-    // TODO: 补全移动逻辑
-    return 0;
 }

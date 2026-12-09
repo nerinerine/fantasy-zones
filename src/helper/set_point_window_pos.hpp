@@ -1,4 +1,4 @@
 #pragma once
-#include "../grid/grid.hpp"
+#include <atltypes.h>
 
-void setPointWindowPos(const GridItem *grid);
+void setPointWindowPos(const CRect rect);

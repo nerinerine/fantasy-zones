@@ -11,7 +11,7 @@
 using std::ranges::views::iota;
 
 // 应当在sdl window隐藏后使用！！！
-void setPointWindowPos(const GridItem *grid) {
+void setPointWindowPos(const CRect rect) {
     auto point_window = WindowFromPoint(getMousePos());
     if (!point_window) [[unlikely]] {
         fmt::println(stderr, "error:no point window");
@@ -40,12 +40,12 @@ void setPointWindowPos(const GridItem *grid) {
                           &shadow_rect,
                           sizeof(CRect));
 
-    const auto offset = (shadow_rect.Size() - window_rect.Size()) / 2;
-    const auto work_area = getWorkArea();
+    auto offset = (shadow_rect.Size() - window_rect.Size());
 
-    auto to_rect = grid->outerRect(work_area);
-    to_rect.DeflateRect(offset);
-    to_rect.MoveToXY(shadow_rect.TopLeft()); //重设原点以防出现阴影不对称的问题
+    offset = { offset.cx / 2, offset.cy / 2 };
+
+    auto to_rect = rect;
+    to_rect.DeflateRect(offset.cx, offset.cy);
 
     SetWindowPos(point_window,
                  nullptr,

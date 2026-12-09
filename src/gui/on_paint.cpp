@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <ranges>
+#include <functional>
 #include <gsl/util>
 
 #include "../config/config_detail.hpp"
@@ -20,8 +21,8 @@ LRESULT MainFrame::onPaint(HDC hdc) {
     DrawHandle::startDraw(dc);
     DEFER([&dc]() { DrawHandle::endDraw(dc); });
 
-    CRect area{};
-    GetClientRect(area);
+    CRect win_area{};
+    GetClientRect(win_area);
 
     // 计算高亮的大小
     auto mouse_pos = getMousePos();
@@ -32,25 +33,34 @@ LRESULT MainFrame::onPaint(HDC hdc) {
                                mouse_pos.x + HIT_BOX_SIZE,
                                mouse_pos.y + HIT_BOX_SIZE };
 
-    auto hit_rects =
-        grids | stdv::filter([&mouse_hit_box, &area](const GridItem &i) {
-            return !(i.outerRect(area) & mouse_hit_box).IsRectEmpty();
-        }) |
-        stdv::transform(
-            [&area](const GridItem &item) { return item.outerRect(area); });
+    auto hit_grids =
+        grids | stdv::filter([&mouse_hit_box, &win_area](const GridItem &i) {
+            return !(i.outerRect(win_area) & mouse_hit_box).IsRectEmpty();
+        });
 
-    auto merged_grid = stdr::fold_left_first(hit_rects,
-                                             [](const CRect &lhs,
-                                                const CRect &rhs) {
-                                                 return lhs | rhs;
-                                             });
+    auto hit_rects = hit_grids |
+                     stdv::transform([&win_area](const GridItem &item) {
+                         return item.outerRect(win_area);
+                     });
+
+    auto work_area = getWorkArea();
+
+    auto target_rects = hit_grids |
+                        stdv::transform([&work_area](const GridItem &item) {
+                            return item.outerRect(work_area);
+                        });
+
+    auto display_rect = stdr::fold_left_first(hit_rects, std::bit_or<CRect>{});
+
+    m_target_area = stdr::fold_left_first(target_rects, std::bit_or<CRect>{});
 
     // 绘制背景
-    stdr::for_each(grids,
-                   [&area, &dc](const GridItem &i) { i.draw(area, dc); });
+    stdr::for_each(grids, [&win_area, &dc](const GridItem &i) {
+        i.draw(win_area, dc);
+    });
 
     // 绘制高亮
-    merged_grid.and_then(
+    display_rect.and_then(
         [this, &dc](const CRect &merged_grid) -> std::optional<CRect> {
             m_hilight = merged_grid;
             m_hilight.draw(dc);
