@@ -30,10 +30,12 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
 
     // 关掉-Wunused-value，没办法，这依托
     // 未使用值的表达式恰恰是为了解决老版本msvc的报警告问题
+    // 同时关掉-Winconsistent-missing-override，依旧陈年老代码缺胳膊少腿
     // 呜，苦呀西~
 #ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wunused-value"
+#pragma clang diagnostic ignored "-Winconsistent-missing-override"
 #endif
 
     BEGIN_MSG_MAP_EX(MainFrame)
