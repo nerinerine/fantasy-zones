@@ -1,8 +1,6 @@
 add_rules("mode.debug", "mode.release")
-add_requires("libsdl3")
 add_requires("fmt")
 add_requires("yyjson")
-add_requires("etl")
 add_requires("microsoft-gsl")
 add_requires("libffi")
 
@@ -20,7 +18,6 @@ target("fantasy_zones")
     if is_mode("debug") then
         add_defines("DEBUG")
     else
-        -- add_ldflags("-Wl,-entry:mainCRTStartup")
         -- 启用链接时优化
         -- add_cxflags("-flto")
         -- add_ldflags("-flto")
@@ -41,10 +38,8 @@ target("fantasy_zones")
     set_encodings("utf-8")
     add_defines("UNICODE","_UNICODE")
 
-    add_packages("libsdl3")
     add_packages("fmt")
     add_packages("yyjson")
-    add_packages("etl")
     add_packages("microsoft-gsl")
     add_packages("wtl")
     add_packages("libffi")
