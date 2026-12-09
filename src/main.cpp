@@ -16,8 +16,11 @@ int WINAPI _tWinMain(HINSTANCE hInst,
                      HINSTANCE hInstPrev,
                      LPWSTR szCmdLine,
                      int nCmdShow) {
-    std::setlocale(LC_ALL,
-                   ""); //使用用户环境默认locale以使fmt可以正常打印宽字符串
+    // 使各种获取坐标的函数始终获取物理坐标
+    // 这个函数的加入会让该程序不兼容win10以下的系统
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    //使用用户环境默认locale以使fmt可以正常打印宽字符串
+    std::setlocale(LC_ALL, "");
 
     auto conf = loadConfig("./setting.json");
     if (!conf) {
