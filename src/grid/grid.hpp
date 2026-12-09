@@ -54,6 +54,11 @@ class HilightRect {
     static constexpr COLORREF COLOR = 0x769ff0;
 
     HilightRect(const CRect &rect);
+    HilightRect(const HilightRect &) = delete;
+    HilightRect(HilightRect &&);
+    HilightRect &operator=(const HilightRect &) = delete;
+    HilightRect &operator=(HilightRect &&);
+    ~HilightRect() = default;
 
     void draw(WTL::CPaintDC &hdc);
 

@@ -26,6 +26,7 @@ GridItem &GridItem::operator=(GridItem &&rhs) {
     if (this == &rhs) {
         return *this;
     }
+    m_hit_rect = rhs.m_hit_rect;
     m_border_pen.Attach(rhs.m_border_pen.Detach());
     m_brush.Attach(rhs.m_brush.Detach());
     return *this;

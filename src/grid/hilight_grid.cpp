@@ -9,6 +9,26 @@ HilightRect::HilightRect(const CRect &rect)
       m_shadow_pen(CreatePen(PS_INSIDEFRAME, SHADOW_WIDTH, COLOR)) {
 }
 
+HilightRect::HilightRect(HilightRect &&rhs)
+    : m_rect(rhs.m_rect),
+      m_shadow_offset(0),
+      m_border_pen(nullptr),
+      m_shadow_pen(nullptr) {
+    m_border_pen.Attach(rhs.m_border_pen.Detach());
+    m_shadow_pen.Attach(rhs.m_shadow_pen.Detach());
+}
+
+HilightRect &HilightRect::operator=(HilightRect &&rhs) {
+    if (this == &rhs) {
+        return *this;
+    }
+
+    m_rect = rhs.m_rect;
+    m_border_pen.Attach(rhs.m_border_pen.Detach());
+    m_shadow_pen.Attach(rhs.m_shadow_pen.Detach());
+    return *this;
+}
+
 void HilightRect::draw(WTL::CPaintDC &hdc) {
     // 绘制外框
     hdc.SelectPen(m_border_pen);
