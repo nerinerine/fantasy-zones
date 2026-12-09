@@ -50,9 +50,9 @@ LRESULT MainFrame::onPaint(HDC hdc) {
                                              });
 
     merged_grid.and_then(
-        [&dc](const CRect &merged_grid) -> std::optional<CRect> {
-            HilightRect hilight{ merged_grid };
-            hilight.draw(dc);
+        [this, &dc](const CRect &merged_grid) -> std::optional<CRect> {
+            m_hilight = merged_grid;
+            m_hilight.draw(dc);
             return std::nullopt;
         });
 

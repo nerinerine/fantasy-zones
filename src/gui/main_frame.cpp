@@ -3,7 +3,8 @@
 MainFrame::MainFrame(ConfigHandle config)
     : BorderLessWindow<MainFrame>(),
       m_bMsgHandled(),
-      m_config(std::move(config)) {
+      m_config(std::move(config)),
+      m_hilight({}) {
 }
 
 MainFrame::MainFrame(MainFrame &&rhs) : MainFrame(std::move(rhs.m_config)) {

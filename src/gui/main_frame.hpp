@@ -3,6 +3,7 @@
 #include <atlwinx.h>
 #include "../helper/events.hpp"
 #include "../config/config.hpp"
+#include "../grid/hilight_rect.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -59,4 +60,5 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
   private:
     void moveToMousePos();
     ConfigHandle m_config;
+    HilightRect m_hilight;
 };

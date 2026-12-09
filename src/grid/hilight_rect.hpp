@@ -18,6 +18,8 @@ class HilightRect {
     HilightRect &operator=(HilightRect &&);
     ~HilightRect() = default;
 
+    HilightRect &operator=(const CRect&);
+
     void draw(WTL::CPaintDC &hdc);
 
   private:
