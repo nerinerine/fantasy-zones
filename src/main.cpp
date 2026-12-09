@@ -37,7 +37,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
     MainFrame win{ std::move(conf) };
-    if (win.Create(nullptr) == nullptr) {
+    if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr) {
         ATLTRACE("window create failed!");
     }
 

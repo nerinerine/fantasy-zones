@@ -7,7 +7,7 @@ void submitWindowEvent(UserState &user_state) {
         [[unlikely]] {
         // 满足激活条件，且处在暂停状态
         ::PostMessage(user_state.message_target, WM_SUBMIT, 0, 0);
-        ::ShowWindow(user_state.message_target, SW_SHOWMINNOACTIVE);
+        ::ShowWindow(user_state.message_target, SW_SHOWNOACTIVATE);
     } else if (is_active && !user_state.is_window_moving) [[unlikely]] {
         // 处在激活状态时停止移动窗口
         ::PostMessage(user_state.message_target, WM_SUBMIT, 0, 0);
