@@ -34,7 +34,7 @@ HilightRect &HilightRect::operator=(const CRect &rhs) {
     return *this;
 }
 
-void HilightRect::draw(WTL::CPaintDC &hdc) {
+void HilightRect::draw(WTL::CDCHandle hdc) {
     // 绘制外框
     hdc.SelectPen(m_border_pen);
     hdc.SelectStockBrush(NULL_BRUSH);

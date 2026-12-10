@@ -20,12 +20,12 @@ class HilightRect {
 
     HilightRect &operator=(const CRect&);
 
-    void draw(WTL::CPaintDC &hdc);
+    void draw(WTL::CDCHandle hdc);
 
   private:
     [[nodiscard]] std::vector<CPoint> calcPoints() const;
     CRect m_rect;
     double m_shadow_offset;
-    CPen m_border_pen;
-    CPen m_shadow_pen;
+    WTL::CPen m_border_pen;
+    WTL::CPen m_shadow_pen;
 };

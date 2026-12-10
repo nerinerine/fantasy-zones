@@ -20,7 +20,7 @@ class GridItem final {
     // 计算外部矩形
     [[nodiscard]] auto outerRect(const CRect &calc_area) const -> CRect;
 
-    void draw(const CRect &calc_area, WTL::CPaintDC &hdc) const;
+    void draw(const CRect &calc_area, WTL::CDCHandle hdc) const;
 
   private:
     double m_shadow_offset;
@@ -28,8 +28,8 @@ class GridItem final {
     // 这俩类怎么是只能移动不能拷贝的啊（恼）
     // 我要报警了！
     // TMraii类给我写好了啊！
-    CPen m_border_pen;
-    CBrush m_brush;
+    WTL::CPen m_border_pen;
+    WTL::CBrush m_brush;
 };
 
 using GridList = std::vector<GridItem>;
@@ -37,8 +37,8 @@ using GridList = std::vector<GridItem>;
 class DrawHandle {
     // TODO: 重构为非单例模式
   public:
-    static void startDraw(WTL::CPaintDC &hdc);
-    static void endDraw(WTL::CPaintDC &hdc);
+    static void startDraw(WTL::CDCHandle hdc);
+    static void endDraw(WTL::CDCHandle hdc);
 
   private:
     static HBRUSH &oldBrush();

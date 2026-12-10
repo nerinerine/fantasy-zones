@@ -2,6 +2,7 @@
 #include <optional>
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
+#include <atltheme.h>
 #include "../helper/events.hpp"
 #include "../config/config.hpp"
 #include "../grid/hilight_rect.hpp"
@@ -9,7 +10,8 @@
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
 
-class MainFrame final : public BorderLessWindow<MainFrame> {
+class MainFrame final : public BorderLessWindow<MainFrame>,
+                        public CBufferedPaintImpl<MainFrame> {
   public:
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
@@ -25,8 +27,10 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     void onDestroy();
     void onTimer(UINT_PTR uTimerID);
     void onShowWindow(BOOL show, int lParam);
-    LRESULT onPaint(HDC hdc);
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
+    
+    // callback for CBufferedPaintImpl
+    void DoPaint(HDC wParam, RECT rect);
 
     // NOLINTBEGIN
 
@@ -46,10 +50,9 @@ class MainFrame final : public BorderLessWindow<MainFrame> {
     MSG_WM_DESTROY(onDestroy)
     MSG_WM_TIMER(onTimer)
     MSG_WM_SHOWWINDOW(onShowWindow)
-    // 设置为不在重绘时擦除背景
-    MSG_WM_ERASEBKGND([](HDC) -> LRESULT { return true; })
-    MSG_WM_PAINT(onPaint)
+
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
+    CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
 
     END_MSG_MAP()
 

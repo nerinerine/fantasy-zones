@@ -59,7 +59,7 @@ GridItem &GridItem::operator=(GridItem &&rhs) {
                                    static_cast<REAL>(calc_area.Height())) };
 }
 
-void GridItem::draw(const CRect &calc_area, WTL::CPaintDC &hdc) const {
+void GridItem::draw(const CRect &calc_area, WTL::CDCHandle hdc) const {
     hdc.SelectPen(m_border_pen);
     hdc.SelectBrush(m_brush);
     hdc.Rectangle(outerRect(calc_area));

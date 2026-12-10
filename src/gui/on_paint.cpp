@@ -14,12 +14,11 @@ namespace stdv = stdr::views;
 constexpr int HIT_BOX_SIZE = 15;
 
 #include "../helper/defer/import.hpp"
-LRESULT MainFrame::onPaint(HDC hdc) {
+void MainFrame::DoPaint(HDC hdc, RECT rect) {
     const auto &grids = unwrapConfig(*m_config);
-    WTL::CPaintDC dc{ m_hWnd };
 
-    DrawHandle::startDraw(dc);
-    DEFER([&dc]() { DrawHandle::endDraw(dc); });
+    DrawHandle::startDraw(hdc);
+    DEFER([&hdc]() { DrawHandle::endDraw(hdc); });
 
     CRect win_area{};
     GetClientRect(win_area);
@@ -55,20 +54,18 @@ LRESULT MainFrame::onPaint(HDC hdc) {
     m_target_area = stdr::fold_left_first(target_rects, std::bit_or<CRect>{});
 
     // 绘制背景
-    stdr::for_each(grids, [&win_area, &dc](const GridItem &i) {
-        i.draw(win_area, dc);
+    stdr::for_each(grids, [&win_area, &hdc](const GridItem &i) {
+        i.draw(win_area, hdc);
     });
 
     // 绘制高亮
     display_rect.and_then(
-        [this, &dc](const CRect &merged_grid) -> std::optional<CRect> {
+        [this, &hdc](const CRect &merged_grid) -> std::optional<CRect> {
             m_hilight = merged_grid;
-            m_hilight.draw(dc);
+            m_hilight.draw(hdc);
             return std::nullopt;
         });
 
-    // TODO: 缓存背景
-
-    return 0;
+    return;
 }
 #include "../helper/defer/undef.hpp"
