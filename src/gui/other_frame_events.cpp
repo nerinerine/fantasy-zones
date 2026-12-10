@@ -4,14 +4,11 @@
 #include "../helper/resize.hpp"
 
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
-    SetTimer(TIMER_ID, TICK_RATE);
-
     SetMsgHandled(false);
     return 0;
 }
 
 void MainFrame::onDestroy() {
-    KillTimer(TIMER_ID);
     PostQuitMessage(0);
     SetMsgHandled(false);
 }
@@ -50,6 +47,9 @@ void MainFrame::moveToMousePos() {
 
 void MainFrame::onShowWindow(BOOL show, int) {
     if (show) {
+        SetTimer(TIMER_ID, TICK_RATE);
         moveToMousePos();
+    } else {
+        KillTimer(TIMER_ID);
     }
 }
