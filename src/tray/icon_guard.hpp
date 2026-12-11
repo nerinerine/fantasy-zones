@@ -6,12 +6,12 @@
 
 class IconGuard {
   public:
-    IconGuard(NOTIFYICONDATA *data) : m_bMsgHandled(), m_data(data) {
+    IconGuard(NOTIFYICONDATAW *data) : m_bMsgHandled(), m_data(data) {
     }
 
     LRESULT onTaskbarCreated(UINT uMsg, WPARAM wParam, LPARAM lParam) {
-        Shell_NotifyIcon(NIM_DELETE, m_data);
-        Shell_NotifyIcon(NIM_ADD, m_data);
+        Shell_NotifyIconW(NIM_DELETE, m_data);
+        Shell_NotifyIconW(NIM_ADD, m_data);
         return 0;
     }
 
@@ -36,5 +36,5 @@ class IconGuard {
         static unsigned int val = RegisterWindowMessage(TEXT("TaskbarCreated"));
         return val;
     }
-    NOTIFYICONDATA *m_data;
+    NOTIFYICONDATAW *m_data;
 };

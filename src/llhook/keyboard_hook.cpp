@@ -59,7 +59,8 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                              &ffi_type_pointer,
                              getArgTypes().data());
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("KeyboardHook can't init ffi_cif:{}", static_cast<int>(stat));
+        fmt::println("KeyboardHook can't init ffi_cif:{}",
+                     static_cast<int>(stat));
         std::terminate();
     }
 
@@ -77,17 +78,18 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                                 m_user_state.get(),
                                 code_ptr);
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("KeyboardHook can't config closure:{}", static_cast<int>(stat));
+        fmt::println("KeyboardHook can't config closure:{}",
+                     static_cast<int>(stat));
         std::terminate();
     }
 
     // NOLINTNEXTLINE:libffi保证了这确实是安全的
     auto callback_ptr = reinterpret_cast<HOOKPROC>(code_ptr);
 
-    m_hook = SetWindowsHookEx(WH_KEYBOARD_LL, //hook 目标
-                              callback_ptr,   // 回调
-                              nullptr,        //意义不明的参数
-                              0               //0表示全局hook
+    m_hook = SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
+                               callback_ptr,   // 回调
+                               nullptr,        //意义不明的参数
+                               0               //0表示全局hook
     );
 
     if (!m_hook) [[unlikely]] {

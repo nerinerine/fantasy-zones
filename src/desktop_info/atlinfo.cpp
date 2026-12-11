@@ -17,10 +17,10 @@ auto getWorkArea() -> CRect {
     HMONITOR monitor = MonitorFromPoint(mousePos, MONITOR_DEFAULTTONEAREST);
     // hyw
     MONITORINFO minfo = { .cbSize = sizeof(MONITORINFO) };
-    if (GetMonitorInfo(monitor, &minfo)) {
+    if (GetMonitorInfoW(monitor, &minfo)) [[likely]] {
         work_area = minfo.rcWork;
     } else {
-        fmt::print("can't get monitor info");
+        fmt::print(stderr, "can't get monitor info");
     }
     return work_area;
 }

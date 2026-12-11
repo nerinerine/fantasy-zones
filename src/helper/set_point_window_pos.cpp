@@ -17,7 +17,7 @@ void setPointWindowPos(const CRect rect) {
         fmt::println(stderr, "error:no point window");
         return;
     }
-    LONG_PTR style = GetWindowLongPtr(point_window, GWL_STYLE);
+    LONG_PTR style = GetWindowLongPtrW(point_window, GWL_STYLE);
 
     for (const auto i : iota(0, 128)) {
         if ((style & WS_THICKFRAME)) {

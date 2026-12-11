@@ -11,7 +11,7 @@ constexpr std::wstring_view TIPS{
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
     m_tray_icon.emplace(
         TrayIcon<1>{ m_hWnd,
-                     LoadIcon(_Module.m_hInst, MAKEINTRESOURCE(IDI_TRAYICON)),
+                     LoadIconW(_Module.m_hInst, MAKEINTRESOURCEW(IDI_TRAYICON)),
                      TIPS });
     m_tray_icon->add();
     m_icon_guard.emplace(IconGuard{ &(m_tray_icon->data()) });

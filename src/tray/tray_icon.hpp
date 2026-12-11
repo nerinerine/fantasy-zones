@@ -12,13 +12,9 @@
 
 template <unsigned int TYPE_ID> class TrayIcon {
   public:
-#ifdef UNICODE
     TrayIcon(HWND hwnd, HICON hicon, std::wstring_view tip_view)
-#else
-    TrayIcon(HWND hwnd, HICON hicon, std::string_view tip_view)
-#endif
-        : m_icon_data(std::make_unique<NOTIFYICONDATA>(NOTIFYICONDATA{})) {
-        m_icon_data->cbSize = sizeof(NOTIFYICONDATA);
+        : m_icon_data(std::make_unique<NOTIFYICONDATAW>(NOTIFYICONDATAW{})) {
+        m_icon_data->cbSize = sizeof(NOTIFYICONDATAW);
         m_icon_data->hWnd = hwnd;
         m_icon_data->uID = genID();
         m_icon_data->uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
@@ -38,7 +34,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
     }
 
     TrayIcon(const TrayIcon &rhs)
-        : m_icon_data(std::make_unique<NOTIFYICONDATA>(*rhs.m_icon_data)) {
+        : m_icon_data(std::make_unique<NOTIFYICONDATAW>(*rhs.m_icon_data)) {
         m_icon_data->uID = genID();
     }
 
@@ -83,7 +79,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
         if (m_visible) {
             return true;
         }
-        if (!m_icon_data || !Shell_NotifyIcon(NIM_ADD, m_icon_data.get()))
+        if (!m_icon_data || !Shell_NotifyIconW(NIM_ADD, m_icon_data.get()))
             [[unlikely]] {
             fmt::println(stderr, "can't add tray icon");
             return false;
@@ -100,11 +96,11 @@ template <unsigned int TYPE_ID> class TrayIcon {
         if (!m_visible) {
             return;
         }
-        Shell_NotifyIcon(NIM_DELETE, m_icon_data.get());
+        Shell_NotifyIconW(NIM_DELETE, m_icon_data.get());
         m_visible = false;
     }
 
-    NOTIFYICONDATA &data() {
+    NOTIFYICONDATAW &data() {
         return *m_icon_data;
     }
 
@@ -120,6 +116,6 @@ template <unsigned int TYPE_ID> class TrayIcon {
         ++val;
         return TYPE_ID + SYSTEM_KEEP_ID + val;
     }
-    std::unique_ptr<NOTIFYICONDATA> m_icon_data;
+    std::unique_ptr<NOTIFYICONDATAW> m_icon_data;
     bool m_visible{};
 };
