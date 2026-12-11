@@ -6,5 +6,6 @@ MainFrame::MainFrame(ConfigHandle config)
       m_config(std::move(config)),
       m_hilight({}),
       m_target_area(std::nullopt),
-      m_tray_icon() {
+      m_tray_icon(),
+      m_icon_guard() {
 }

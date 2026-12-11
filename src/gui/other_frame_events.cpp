@@ -14,6 +14,7 @@ LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
                      LoadIcon(_Module.m_hInst, MAKEINTRESOURCE(IDI_TRAYICON)),
                      TIPS });
     m_tray_icon->add();
+    m_icon_guard.emplace(IconGuard{ &(m_tray_icon->data()) });
     SetMsgHandled(false);
     return 0;
 }

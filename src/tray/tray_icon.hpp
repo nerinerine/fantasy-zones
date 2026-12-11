@@ -104,6 +104,14 @@ template <unsigned int TYPE_ID> class TrayIcon {
         m_visible = false;
     }
 
+    NOTIFYICONDATA &data() {
+        return *m_icon_data;
+    }
+
+    void modify() {
+        Shell_NotifyIconW(NIM_MODIFY, m_icon_data.get());
+    }
+
   private:
     // 根据d指导的说法，在部分 Windows 版本的文档中，uID 的 0 到 12 是系统保留值
     static constexpr unsigned int SYSTEM_KEEP_ID = 13;

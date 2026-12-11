@@ -7,6 +7,7 @@
 #include "../config/config.hpp"
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"
+#include "../tray/icon_guard.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -56,6 +57,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
+    CHAIN_MSG_MAP_MEMBER((*m_icon_guard))
 
     END_MSG_MAP()
 
@@ -70,4 +72,5 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     HilightRect m_hilight;
     std::optional<CRect> m_target_area;
     std::optional<TrayIcon<1>> m_tray_icon;
+    std::optional<IconGuard> m_icon_guard;
 };
