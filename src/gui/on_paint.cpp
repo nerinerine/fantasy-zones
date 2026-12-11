@@ -17,8 +17,7 @@ constexpr int HIT_BOX_SIZE = 15;
 void MainFrame::DoPaint(HDC hdc, RECT rect) {
     const auto &grids = unwrapConfig(*m_config);
 
-    DrawHandle::startDraw(hdc);
-    DEFER([&hdc]() { DrawHandle::endDraw(hdc); });
+    DrawHandle draw_handle{ hdc };
 
     CRect win_area{};
     GetClientRect(win_area);

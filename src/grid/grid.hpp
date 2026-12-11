@@ -35,12 +35,16 @@ class GridItem final {
 using GridList = std::vector<GridItem>;
 
 class DrawHandle {
-    // TODO: 重构为非单例模式
   public:
-    static void startDraw(WTL::CDCHandle hdc);
-    static void endDraw(WTL::CDCHandle hdc);
+    DrawHandle(WTL::CDCHandle);
+    DrawHandle(const DrawHandle &) = delete;
+    DrawHandle(DrawHandle &&) = delete;
+    DrawHandle &operator=(const DrawHandle &) = delete;
+    DrawHandle &operator=(DrawHandle &&) = delete;
+    ~DrawHandle();
 
   private:
-    static HBRUSH &oldBrush();
-    static HPEN &oldPen();
+    WTL::CDCHandle m_hdc;
+    HBRUSH m_oldBrush;
+    HPEN m_oldPen;
 };
