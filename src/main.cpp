@@ -4,8 +4,6 @@
 #include <gsl/util>
 
 #include "helper/stdafx.hpp"
-// NOLINTNEXTLINE:only micorsoft can do
-CAppModule _Module;
 
 #include "gui/main_frame.hpp"
 #include "llhook/hook_manager.hpp"
@@ -23,7 +21,8 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     std::setlocale(LC_ALL, "");
 
     auto conf = loadConfig("./setting.json");
-    if (!conf) {
+    if (!conf) [[unlikely]] {
+        fmt::println(stderr, "can't find settings");
         return -1;
     }
 
@@ -40,8 +39,10 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
     MainFrame win{ std::move(conf) };
-    if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr) {
-        ATLTRACE("window create failed!");
+    if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
+        [[unlikely]] {
+        fmt::println(stderr, "window create failed!");
+        return -1;
     }
 
     auto user_state = std::make_shared<UserState>(

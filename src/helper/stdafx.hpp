@@ -5,7 +5,7 @@
 #include <atlapp.h>        // 基本的WTL类
 
 // NOLINTNEXTLINE
-extern CAppModule _Module; // WTL 派生的CComModule版本
+inline CAppModule _Module; // WTL 派生的CComModule版本
 
 #include <atlwin.h>        // ATL 窗口类
 #include <atlframe.h>      // WTL 主框架窗口类
