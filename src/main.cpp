@@ -4,6 +4,7 @@
 #include <gsl/util>
 
 #include "helper/stdafx.hpp"
+#include <Psapi.h>
 
 #include "gui/main_frame.hpp"
 #include "llhook/hook_manager.hpp"
@@ -53,6 +54,8 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // loop.run的时候会自然的调用getMessage从而触发回调
     WinEventHook event_hook{ user_state };
     KeyboardHook keyboard_hook{ user_state };
+
+    EmptyWorkingSet(GetCurrentProcess());
 
     auto nRet = loop.Run();
 
