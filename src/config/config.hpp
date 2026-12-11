@@ -10,4 +10,4 @@ struct ConfigDeleter {
 
 using ConfigHandle = std::unique_ptr<Config, ConfigDeleter>;
 
-auto loadConfig(const std::string_view path) -> ConfigHandle;
+auto loadConfig(const std::wstring_view path) -> ConfigHandle;

@@ -21,7 +21,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     //使用用户环境默认locale以使fmt可以正常打印宽字符串
     std::setlocale(LC_ALL, "");
 
-    auto conf = loadConfig("./setting.json");
+    auto conf = loadConfig(L"./setting.json");
     if (!conf) [[unlikely]] {
         fmt::println(stderr, "can't find settings");
         return -1;

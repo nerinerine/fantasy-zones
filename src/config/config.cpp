@@ -1,6 +1,7 @@
 #include "config_detail.hpp"
 
 #include <filesystem>
+#include <fstream>
 #include <memory>
 
 #include <yyjson.h>
@@ -64,26 +65,33 @@ UNIQUE_DELETER(YYjsonDeleter, yyjson_doc_free)
 
 } // namespace
 
-auto loadConfig(const std::string_view path) -> ConfigHandle {
+auto loadConfig(const std::wstring_view path) -> ConfigHandle {
     GridList grids{};
     grids.reserve(PRE_RESERVE_SIZE);
     std::error_code ec{};
-    auto full_path = std::filesystem::canonical(path, ec).string();
+    auto full_path = std::filesystem::canonical(path, ec);
 
     if (ec) [[unlikely]] {
         fmt::println(stderr, "can't resolve config path");
         return {};
     }
 
-    yyjson_read_err err{};
+    std::ifstream ifs{ full_path, std::ios::binary }; // MSVC STL 直接支持宽路径
+
+    if (!ifs) [[unlikely]] {
+        fmt::println(stderr, "can't open config file");
+        return {};
+    }
+
+    const std::string json_text{ std::istreambuf_iterator<char>{ ifs },
+                                 std::istreambuf_iterator<char>{} };
 
     auto config_doc = std::unique_ptr<yyjson_doc, YYjsonDeleter>(
-        yyjson_read_file(full_path.data(), YYJSON_READ_NOFLAG, nullptr, &err),
+        yyjson_read(json_text.data(), json_text.size(), YYJSON_READ_NOFLAG),
         {});
 
     if (!config_doc) [[unlikely]] {
-        std::string_view err_view{ err.msg };
-        fmt::println(stderr, "can't parse config on {}:{}", err.pos, err_view);
+        fmt::println(stderr, "can't parse config");
         return {};
     }
 

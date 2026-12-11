@@ -5,7 +5,7 @@
 #include "../res/resource.h"
 
 constexpr std::wstring_view TIPS{
-    _T("fantacy zones is running!\nright click to stop")
+    L"fantacy zones is running!\nright click to stop"
 };
 
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
