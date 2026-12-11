@@ -6,6 +6,7 @@
 #include "../helper/events.hpp"
 #include "../config/config.hpp"
 #include "../grid/hilight_rect.hpp"
+#include "../tray/tray_icon.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -18,9 +19,9 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
 
     MainFrame(ConfigHandle config);
     MainFrame(const MainFrame &rhs) = delete;
-    MainFrame(MainFrame &&rhs);
+    MainFrame(MainFrame &&rhs) = delete;
     MainFrame &operator=(const MainFrame &rhs) = delete;
-    MainFrame &operator=(MainFrame &&rhs);
+    MainFrame &operator=(MainFrame &&rhs) = delete;
     ~MainFrame() override = default;
 
     LRESULT onCreate(LPCREATESTRUCT lpcs);
@@ -28,7 +29,8 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void onTimer(UINT_PTR uTimerID);
     void onShowWindow(BOOL show, int lParam);
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
-    
+    LRESULT onTrayIcon(UINT uMsg, WPARAM wParam, LPARAM lParam);
+
     // callback for CBufferedPaintImpl
     void DoPaint(HDC wParam, RECT rect);
 
@@ -52,6 +54,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MSG_WM_SHOWWINDOW(onShowWindow)
 
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
+    MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
 
     END_MSG_MAP()
@@ -66,4 +69,5 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     ConfigHandle m_config;
     HilightRect m_hilight;
     std::optional<CRect> m_target_area;
+    std::optional<TrayIcon<1>> m_tray_icon;
 };

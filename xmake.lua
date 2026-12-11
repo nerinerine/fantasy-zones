@@ -45,6 +45,6 @@ target("fantasy_zones")
     add_packages("libffi")
 
     add_headerfiles("src/**.hpp")
-    add_files("src/**.cpp")
+    add_files("src/**.cpp","src/**.rc")
 
     add_links("dwmapi")

@@ -2,13 +2,24 @@
 
 #include "../desktop_info/atlinfo.hpp"
 #include "../helper/resize.hpp"
+#include "../res/resource.h"
+
+constexpr std::wstring_view TIPS{
+    _T("fantacy zones is running!\nright click to stop")
+};
 
 LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
+    m_tray_icon.emplace(
+        TrayIcon<1>{ m_hWnd,
+                     LoadIcon(_Module.m_hInst, MAKEINTRESOURCE(IDI_TRAYICON)),
+                     TIPS });
+    m_tray_icon->add();
     SetMsgHandled(false);
     return 0;
 }
 
 void MainFrame::onDestroy() {
+    m_tray_icon->remove();
     PostQuitMessage(0);
     SetMsgHandled(false);
 }
@@ -52,4 +63,15 @@ void MainFrame::onShowWindow(BOOL show, int) {
     } else {
         KillTimer(TIMER_ID);
     }
+}
+
+LRESULT MainFrame::onTrayIcon(UINT uMsg, WPARAM wParam, LPARAM lParam) {
+    const auto icon_msg = LOWORD(lParam);
+    const auto iconid = HIWORD(lParam);
+
+    if (icon_msg == WM_RBUTTONUP) {
+        PostQuitMessage(0);
+    }
+
+    return 0;
 }

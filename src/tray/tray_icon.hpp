@@ -1,37 +1,40 @@
 #pragma once
 #include <memory>
-#include <string_view>
+#include <string>
 
 #include <fmt/format.h>
 
 #include <atltypes.h>
 #include <shellapi.h>
+#include <strsafe.h>
 
 #include "../helper/events.hpp"
 
 template <unsigned int TYPE_ID> class TrayIcon {
   public:
 #ifdef UNICODE
-    TrayIcon(HWND hwnd, HICON hicon, std::wstring_view tip)
+    TrayIcon(HWND hwnd, HICON hicon, std::wstring_view tip_view)
 #else
-    TrayIconImpl(HWND hwnd, HICON hicon, std::string_view tip)
+    TrayIcon(HWND hwnd, HICON hicon, std::string_view tip_view)
 #endif
-        : m_icon_data(std::make_unique<NOTIFYICONDATA>({})) {
+        : m_icon_data(std::make_unique<NOTIFYICONDATA>(NOTIFYICONDATA{})) {
         m_icon_data->cbSize = sizeof(NOTIFYICONDATA);
         m_icon_data->hWnd = hwnd;
         m_icon_data->uID = genID();
-        m_icon_data->uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        m_icon_data->uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP | NIF_SHOWTIP;
         m_icon_data->uCallbackMessage = WM_TRAYICON; //回调消息
         m_icon_data->hIcon = hicon;
 
-        auto result = StringCchCopy(m_icon_data->szTip,
+#ifdef UNICODE
+        std::wstring tip{ tip_view };
+#else
+        std::string tip{ tip_view };
+#endif
+
+        auto result = StringCchCopy(static_cast<WCHAR *>(m_icon_data->szTip),
                                     ARRAYSIZE(m_icon_data->szTip),
-                                    tip.data(),
-                                    tip.size());
+                                    tip.c_str());
         ATLASSERT(SUCCEEDED(result));
-        if (tip.empty()) {
-            m_icon_data->szTip[0] = L'\0';
-        }
     }
 
     TrayIcon(const TrayIcon &rhs)
@@ -98,6 +101,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
             return;
         }
         Shell_NotifyIcon(NIM_DELETE, m_icon_data.get());
+        m_visible = false;
     }
 
   private:
@@ -105,6 +109,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
     static constexpr unsigned int SYSTEM_KEEP_ID = 13;
     static unsigned int genID() {
         static unsigned int val;
+        ++val;
         return TYPE_ID + SYSTEM_KEEP_ID + val;
     }
     std::unique_ptr<NOTIFYICONDATA> m_icon_data;
