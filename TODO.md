@@ -6,5 +6,4 @@
 - 增加按住ctrl时多选范围的功能
 
 ## todo
-- 换一个正经的log库
 - 调整clang-tidy
