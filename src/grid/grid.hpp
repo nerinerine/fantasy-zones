@@ -1,35 +1,50 @@
 #pragma once
 #include <vector>
-#include <string_view>
-#include <SDL3/SDL.h>
 
-struct DRect {
+#include "../helper/stdafx.hpp"
+#include <gdiplusenums.h>
+#include <gdiplustypes.h>
+
+class GridItem final {
+  public:
     static constexpr int BORDER = 5;
-    static constexpr int SHADOW_SPACE = 10;
-    static double shadowOffset;
-    double x{};
-    double y{};
-    double w{};
-    double h{};
+
+    GridItem(const RectF &hit_rect);
+    GridItem(const GridItem &) = delete;
+    GridItem(GridItem &&);
+    GridItem &operator=(const GridItem &) = delete;
+    GridItem &operator=(GridItem &&);
+    ~GridItem() = default;
     // 计算内部矩形
-    [[nodiscard]] auto innerDisplayRect() const -> SDL_FRect;
+    [[nodiscard]] auto innerRect(const CRect &calc_area) const -> CRect;
     // 计算外部矩形
-    [[nodiscard]] auto outerDisplayRect() const -> SDL_FRect;
-    // 计算窗口实际将要移到的矩形
-    [[nodiscard]] auto realRect() const -> SDL_Rect;
-    void drawBorder(const SDL_Color col, SDL_Renderer *rdr) const;
-    void drawInner(const SDL_Color col, SDL_Renderer *rdr) const;
-    void drawShadow(const SDL_Color col, SDL_Renderer *rdr) const;
-};
+    [[nodiscard]] auto outerRect(const CRect &calc_area) const -> CRect;
 
-struct GridItem {
-    bool visible{};
-    DRect hitRect{};
-    DRect targetRect{};
+    void draw(const CRect &calc_area, WTL::CDCHandle hdc) const;
 
-    SDL_Color col{};
+  private:
+    double m_shadow_offset;
+    RectF m_hit_rect;
+    // 这俩类怎么是只能移动不能拷贝的啊（恼）
+    // 我要报警了！
+    // TMraii类给我写好了啊！
+    WTL::CPen m_border_pen;
+    WTL::CBrush m_brush;
 };
 
 using GridList = std::vector<GridItem>;
 
-auto loadConfig(const std::string_view path) -> GridList;
+class DrawHandle {
+  public:
+    DrawHandle(WTL::CDCHandle);
+    DrawHandle(const DrawHandle &) = delete;
+    DrawHandle(DrawHandle &&) = delete;
+    DrawHandle &operator=(const DrawHandle &) = delete;
+    DrawHandle &operator=(DrawHandle &&) = delete;
+    ~DrawHandle();
+
+  private:
+    WTL::CDCHandle m_hdc;
+    HBRUSH m_oldBrush;
+    HPEN m_oldPen;
+};

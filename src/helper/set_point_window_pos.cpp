@@ -3,7 +3,7 @@
 #include <ranges>
 
 #include <fmt/format.h>
-#include "../desktop_info/info.hpp"
+#include "../desktop_info/atlinfo.hpp"
 
 #include <windows.h>
 #include <dwmapi.h>
@@ -11,21 +11,20 @@
 using std::ranges::views::iota;
 
 // 应当在sdl window隐藏后使用！！！
-void setPointWindowPos(const GridItem *grid) {
-    const auto pos = getMousePos();
-    auto pointWindow = WindowFromPoint({ .x = pos.x, .y = pos.y });
-    if (!pointWindow) [[unlikely]] {
+void setPointWindowPos(const CRect rect) {
+    auto point_window = WindowFromPoint(getMousePos());
+    if (!point_window) [[unlikely]] {
         fmt::println(stderr, "error:no point window");
         return;
     }
-    LONG_PTR style = GetWindowLongPtr(pointWindow, GWL_STYLE);
+    LONG_PTR style = GetWindowLongPtrW(point_window, GWL_STYLE);
 
     for (const auto i : iota(0, 128)) {
         if ((style & WS_THICKFRAME)) {
             break;
         }
-        pointWindow = GetParent(pointWindow);
-        style = GetWindowLongPtr(pointWindow, GWL_STYLE);
+        point_window = GetParent(point_window);
+        style = GetWindowLongPtr(point_window, GWL_STYLE);
     }
 
     if (!(style & WS_THICKFRAME)) [[unlikely]] {
@@ -33,22 +32,26 @@ void setPointWindowPos(const GridItem *grid) {
         return;
     }
 
-    static RECT windowRect{}; //窗口的大小
-    static RECT shadowRect{}; //算上阴影之后窗口的真实大小
-    GetWindowRect(pointWindow, &windowRect);
-    DwmGetWindowAttribute(pointWindow,
+    CRect window_rect{}; //窗口的大小
+    CRect shadow_rect{}; //算上阴影之后窗口的真实大小
+    GetWindowRect(point_window, &window_rect);
+    DwmGetWindowAttribute(point_window,
                           DWMWA_EXTENDED_FRAME_BOUNDS,
-                          &shadowRect,
-                          sizeof(RECT));
-    int offsetX = shadowRect.left - windowRect.left;
-    int offsetY = shadowRect.top - windowRect.top;
+                          &shadow_rect,
+                          sizeof(CRect));
 
-    const auto toRect = grid->targetRect.realRect();
-    SetWindowPos(pointWindow,
+    auto offset = (shadow_rect.Size() - window_rect.Size());
+
+    offset = { offset.cx / 2, offset.cy / 2 };
+
+    auto to_rect = rect;
+    to_rect.DeflateRect(offset.cx, offset.cy);
+
+    SetWindowPos(point_window,
                  nullptr,
-                 toRect.x - offsetX,
-                 toRect.y - offsetY,
-                 toRect.w + 2 * offsetX,
-                 toRect.h + 2 * offsetY,
+                 to_rect.left,
+                 to_rect.top,
+                 to_rect.Width(),
+                 to_rect.Height(),
                  0);
 }

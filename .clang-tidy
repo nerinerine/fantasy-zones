@@ -1,8 +1,10 @@
 # .clang-tidy
 ---
-Checks: >
-  -*,
-  cppcoreguidelines-*,
-  bugprone-*,
-  modernize-*,
-  performance-*,
+Checks:
+- -*,
+- cppcoreguidelines-*,
+- bugprone-*,
+- modernize-*,
+- performance-*,
+- -modernize-use-trailing-return-type
+- -bugprone-easily-swappable-parameters # lot of callback need this

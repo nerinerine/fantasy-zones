@@ -1,120 +1,64 @@
-#include <thread>
 #include <clocale>
 
-#include <fmt/base.h>
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_tray.h>
-#include <etl/singleton.h>
+#include <fmt/format.h>
+#include <gsl/util>
 
-#include "grid/grid.hpp"
-#include "gui/gui.hpp"
-#include "llhook/hook.hpp"
-
-#include "helper/events.hpp"
-#include "helper/make_unique_with.hpp"
-
-#include <windows.h>
+#include "helper/stdafx.hpp"
 #include <Psapi.h>
 
-constexpr auto getEvents = etl::singleton<Events>::instance;
+#include "gui/main_frame.hpp"
+#include "llhook/hook_manager.hpp"
+#include "config/config.hpp"
 
-// NOLINTNEXTLINE:fuck u micorsoft
-auto main(int argc, char **argv) -> int {
-    // int APIENTRY WinMain(HINSTANCE hInst, HINSTANCE hInstPrev, PSTR cmdline, int cmdshow){
-    std::setlocale(LC_ALL,
-                   ""); //使用用户环境默认locale以使fmt可以正常打印宽字符串
+#include "helper/defer/import.hpp"
+int WINAPI _tWinMain(HINSTANCE hInst,
+                     HINSTANCE hInstPrev,
+                     LPWSTR szCmdLine,
+                     int nCmdShow) {
+    // 使各种获取坐标的函数始终获取物理坐标
+    // 这个函数的加入会让该程序不兼容win10以下的系统
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    //使用用户环境默认locale以使fmt可以正常打印宽字符串
+    std::setlocale(LC_ALL, "");
 
-    // init sdl
-    if (!SDL_Init(SDL_INIT_VIDEO)) [[unlikely]] {
-        fmt::println(stderr, "sdl init error:{}", SDL_GetError());
+    auto conf = loadConfig(L"./setting.json");
+    if (!conf) [[unlikely]] {
+        fmt::println(stderr, "can't find settings");
         return -1;
     }
 
-    const auto SDLModelHandle = MakeUniqueWith<SDL_Quit>();
+    HRESULT hRes = ::CoInitialize(nullptr);
+    ATLASSERT(SUCCEEDED(hRes));
+    DEFER(::CoUninitialize);
 
-    // create window
-    SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_SHOWN, "0");
-    SDL_SetHint(SDL_HINT_WINDOW_ACTIVATE_WHEN_RAISED, "0");
+    _Module.Init(nullptr, hInst);
+    ATLASSERT(SUCCEEDED(hRes));
+    DEFER([]() { _Module.Term(); });
 
-    const auto win = MakeUniqueWith<SDL_DestroyWindow>(
-        SDL_CreateWindow("Fantacy Zone",
-                         0,
-                         0,
-                         SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIDDEN |
-                             SDL_WINDOW_ALWAYS_ON_TOP));
+    CMessageLoop loop{};
+    _Module.AddMessageLoop(&loop);
+    DEFER([]() { _Module.RemoveMessageLoop(); });
 
-    if (!win) [[unlikely]] {
-        fmt::println(stderr, "sdl create window error:{}", SDL_GetError());
+    MainFrame win{ std::move(conf) };
+    if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
+        [[unlikely]] {
+        fmt::println(stderr, "window create failed!");
         return -1;
     }
 
-    // register custom event
-    const auto RegistedEvents = SDL_RegisterEvents(3);
-    if (!RegistedEvents) [[unlikely]] {
-        fmt::println(stderr, "sdl register events error:{}", SDL_GetError());
-        return -1;
-    }
-    etl::singleton<Events>::create(
-        Events{ .displayEvent = { RegistedEvents },
-                .submitEvent = { .type = RegistedEvents + 1 },
-                .cancelEvent = { .type = RegistedEvents + 2 } });
-
-    // start message pump for hook
-    auto hookThread = std::jthread(llHookRun);
-
-    // create render
-    const auto rdr = MakeUniqueWith<SDL_DestroyRenderer>(
-        SDL_CreateRenderer(win.get(), nullptr));
-
-    if (!rdr) [[unlikely]] {
-        fmt::println(stderr, "sdl create render error:{}", SDL_GetError());
-        return -1;
-    }
-
-    SDL_SetRenderDrawBlendMode(rdr.get(), SDL_BLENDMODE_BLEND);
-
-    // load config
-    const auto config = loadConfig("./setting.json");
-
-    // init tray icon
-    auto tray = MakeUniqueWith<SDL_DestroyTray>(
-        SDL_CreateTray(nullptr, "fantacyZone"));
-
-    if (!tray) [[unlikely]] {
-        fmt::println(stderr, "sdl create tray error:{}", SDL_GetError());
-        return -1;
-    }
-
-    const auto menu = SDL_CreateTrayMenu(tray.get());
-    const auto quitEntry =
-        SDL_InsertTrayEntryAt(menu, -1, "quit", SDL_TRAYENTRY_BUTTON);
-
-    SDL_SetTrayEntryCallback(
-        quitEntry,
-        [](void *userdata, SDL_TrayEntry *entry) -> void {
-            const auto hookThread = static_cast<std::jthread *>(userdata);
-            hookThread->request_stop();
-            SDL_Event quitEvent{ .type = SDL_EventType::SDL_EVENT_QUIT };
-            SDL_PushEvent(&quitEvent);
-        },
-        &hookThread);
-
-    // start event loop
-    SDL_Event event{};
-    const GuiContext guiCtx{ .rdr = rdr.get(),
-                             .win = win.get(),
-                             .list = &config };
+    auto user_state = std::make_shared<UserState>(
+        UserState{ .message_target = win.m_hWnd,
+                   .is_window_moving = false,
+                   .is_altkey_pushing = false });
+    // 这里创建hook之后就可以放着不管了
+    // loop.run的时候会自然的调用getMessage从而触发回调
+    WinEventHook event_hook{ user_state };
+    KeyboardHook keyboard_hook{ user_state };
 
     EmptyWorkingSet(GetCurrentProcess());
 
-    while (true) {
-        SDL_WaitEvent(&event);
+    auto nRet = loop.Run();
 
-        if (event.type == SDL_EventType::SDL_EVENT_QUIT) [[unlikely]] {
-            break;
-        } else if (event.type == getEvents().displayEvent.type) [[likely]] {
-            runGui(guiCtx);
-        }
-    }
-    return 0;
+    return nRet == 1;
 }
+#include "helper/defer/undef.hpp"
