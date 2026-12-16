@@ -1,5 +1,4 @@
 #include "atlinfo.hpp"
-#include <fmt/format.h>
 #include <spdlog/spdlog.h>
 
 constexpr auto WINDOW_WIDTH_SCALE = 0.25;

@@ -1,9 +1,8 @@
 #include "hook_manager.hpp"
 
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
 #include <span>
 #include <gsl/util>
-#include <spdlog/spdlog.h>
 
 // 贴一个HOOKPROC的定义作为参考
 // typedef LRESULT (CALLBACK* HOOKPROC)(int code, WPARAM wParam, LPARAM lParam);

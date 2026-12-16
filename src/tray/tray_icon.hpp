@@ -2,7 +2,6 @@
 #include <memory>
 #include <string>
 
-#include <fmt/format.h>
 #include <spdlog/spdlog.h>
 
 #include <atltypes.h>

@@ -2,7 +2,6 @@
 
 #include <ranges>
 
-#include <fmt/format.h>
 #include <spdlog/spdlog.h>
 
 #include "../desktop_info/atlinfo.hpp"

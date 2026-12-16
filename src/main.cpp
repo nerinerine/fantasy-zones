@@ -1,6 +1,3 @@
-#include <clocale>
-
-#include <fmt/format.h>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/basic_file_sink.h>
 #include <gsl/util>
@@ -21,7 +18,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // 这个函数的加入会让该程序不兼容win10以下的系统
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     //使用用户环境默认locale以使fmt可以正常打印宽字符串
-    std::setlocale(LC_ALL, "");
+    // std::setlocale(LC_ALL, "");
 
     auto logger = spdlog::basic_logger_mt("logger", "fantacy_zones.log");
     // 设置日志格式. 参数含义: [日期] [日志级别] [线程号] [数据]

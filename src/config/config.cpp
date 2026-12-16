@@ -3,10 +3,9 @@
 #include <filesystem>
 #include <fstream>
 #include <memory>
-#include <spdlog/spdlog.h>
 
 #include <yyjson.h>
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 constexpr size_t PRE_RESERVE_SIZE = 64;
 

@@ -1,5 +1,4 @@
 add_rules("mode.debug", "mode.release")
-add_requires("fmt")
 add_requires("spdlog")
 add_requires("yyjson")
 add_requires("microsoft-gsl")
@@ -39,7 +38,6 @@ target("fantasy_zones")
     set_encodings("utf-8")
     add_defines("UNICODE","_UNICODE")
 
-    add_packages("fmt")
     add_packages("spdlog")
     add_packages("yyjson")
     add_packages("microsoft-gsl")
