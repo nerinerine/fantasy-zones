@@ -3,6 +3,7 @@
 #include <fmt/format.h>
 #include <span>
 #include <gsl/util>
+#include <spdlog/spdlog.h>
 
 // 贴一个HOOKPROC的定义作为参考
 // typedef LRESULT (CALLBACK* HOOKPROC)(int code, WPARAM wParam, LPARAM lParam);
@@ -59,8 +60,8 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                              &ffi_type_pointer,
                              getArgTypes().data());
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("KeyboardHook can't init ffi_cif:{}",
-                     static_cast<int>(stat));
+        spdlog::error("KeyboardHook can't init ffi_cif:{}",
+                      static_cast<int>(stat));
         std::terminate();
     }
 
@@ -68,7 +69,7 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
     m_closure = static_cast<ffi_closure *>(
         ffi_closure_alloc(sizeof(ffi_closure), &code_ptr));
     if (!m_closure) [[unlikely]] {
-        fmt::println("KeyboardHook can't alloc closure");
+        spdlog::error("KeyboardHook can't alloc closure");
         std::terminate();
     }
 
@@ -78,8 +79,8 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                                 m_user_state.get(),
                                 code_ptr);
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("KeyboardHook can't config closure:{}",
-                     static_cast<int>(stat));
+        spdlog::error("KeyboardHook can't config closure:{}",
+                      static_cast<int>(stat));
         std::terminate();
     }
 
@@ -93,7 +94,7 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
     );
 
     if (!m_hook) [[unlikely]] {
-        fmt::println(stderr, "KeyboardHook set hook error: {}", GetLastError());
+        spdlog::error("KeyboardHook set hook error: {}", GetLastError());
         return;
     }
 }

@@ -1,5 +1,6 @@
 #include "atlinfo.hpp"
 #include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 constexpr auto WINDOW_WIDTH_SCALE = 0.25;
 constexpr auto WINDOW_HEIGHT_SCALE = 0.25;
@@ -20,7 +21,7 @@ auto getWorkArea() -> CRect {
     if (GetMonitorInfoW(monitor, &minfo)) [[likely]] {
         work_area = minfo.rcWork;
     } else {
-        fmt::print(stderr, "can't get monitor info");
+        spdlog::error("can't get monitor info");
     }
     return work_area;
 }

@@ -3,6 +3,7 @@
 #include <fmt/format.h>
 #include <span>
 #include <gsl/util>
+#include <spdlog/spdlog.h>
 
 // 贴一个WINEVENTPROC的定义作为参考
 // typedef VOID (CALLBACK* WINEVENTPROC)(
@@ -53,8 +54,8 @@ WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
                              &ffi_type_void,
                              getArgTypes().data());
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("WinEventHook can't init ffi_cif:{}",
-                     static_cast<int>(stat));
+        spdlog::error("WinEventHook can't init ffi_cif:{}",
+                      static_cast<int>(stat));
         std::terminate();
     }
 
@@ -62,15 +63,15 @@ WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
     m_closure = static_cast<ffi_closure *>(
         ffi_closure_alloc(sizeof(ffi_closure), &code_ptr));
     if (!m_closure) [[unlikely]] {
-        fmt::println("WinEventHook can't alloc closure");
+        spdlog::error("WinEventHook can't alloc closure");
         std::terminate();
     }
 
     stat = ffi_prep_closure_loc(
         m_closure, m_cif.get(), winEventCallBack, m_user_state.get(), code_ptr);
     if (stat != FFI_OK) [[unlikely]] {
-        fmt::println("WinEventHook can't config closure:{}",
-                     static_cast<int>(stat));
+        spdlog::error("WinEventHook can't config closure:{}",
+                      static_cast<int>(stat));
         std::terminate();
     }
 
@@ -86,7 +87,7 @@ WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
                              WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
 
     if (!m_hook) [[unlikely]] {
-        fmt::println(stderr, "WinEventHook set hook error: {}", GetLastError());
+        spdlog::error("WinEventHook set hook error: {}", GetLastError());
         return;
     }
 }
