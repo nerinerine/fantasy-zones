@@ -1,5 +1,5 @@
 add_rules("mode.debug", "mode.release")
-add_requires("fmt")
+add_requires("spdlog")
 add_requires("yyjson")
 add_requires("microsoft-gsl")
 add_requires("libffi")
@@ -27,7 +27,7 @@ target("fantasy_zones")
         add_cxflags("-fomit-frame-pointer","-fmerge-all-constants")
         add_cxflags("-ffunction-sections","-fdata-sections")
         add_ldflags("-Wl,--gc-sections", "-s")
-        -- 去除c++一些幽默的特性
+        -- 去除c++一些不太好用的特性
         add_cxxflags("-fno-rtti")
         add_cxflags("-fno-exceptions")
         -- 倾向于体积优化
@@ -38,7 +38,7 @@ target("fantasy_zones")
     set_encodings("utf-8")
     add_defines("UNICODE","_UNICODE")
 
-    add_packages("fmt")
+    add_packages("spdlog")
     add_packages("yyjson")
     add_packages("microsoft-gsl")
     add_packages("wtl")

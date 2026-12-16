@@ -2,7 +2,7 @@
 #include <memory>
 #include <string>
 
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 #include <atltypes.h>
 #include <shellapi.h>
@@ -81,7 +81,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
         }
         if (!m_icon_data || !Shell_NotifyIconW(NIM_ADD, m_icon_data.get()))
             [[unlikely]] {
-            fmt::println(stderr, "can't add tray icon");
+            spdlog::error("can't add tray icon");
             return false;
         }
         // 前面忘了后面忘了，总之当年还没那个条件

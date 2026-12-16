@@ -2,7 +2,8 @@
 
 #include <ranges>
 
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
+
 #include "../desktop_info/atlinfo.hpp"
 
 #include <windows.h>
@@ -14,7 +15,7 @@ using std::ranges::views::iota;
 void setPointWindowPos(const CRect rect) {
     auto point_window = WindowFromPoint(getMousePos());
     if (!point_window) [[unlikely]] {
-        fmt::println(stderr, "error:no point window");
+        spdlog::warn("error:no point window");
         return;
     }
     LONG_PTR style = GetWindowLongPtrW(point_window, GWL_STYLE);

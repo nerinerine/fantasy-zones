@@ -1,6 +1,5 @@
-#include <clocale>
-
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/basic_file_sink.h>
 #include <gsl/util>
 
 #include "helper/stdafx.hpp"
@@ -19,11 +18,21 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // 这个函数的加入会让该程序不兼容win10以下的系统
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     //使用用户环境默认locale以使fmt可以正常打印宽字符串
-    std::setlocale(LC_ALL, "");
+    // std::setlocale(LC_ALL, "");
+
+    auto logger = spdlog::basic_logger_mt("logger", "fantacy_zones.log");
+    // 设置日志格式. 参数含义: [日期] [日志级别] [线程号] [数据]
+    logger->set_pattern("[%Y-%m-%d %H:%M:%S.%e] [%l] [%t] %v");
+#ifdef DEBUG
+    logger->set_level(spdlog::level::debug);
+#else
+    logger->set_level(spdlog::level::warn);
+#endif
+    spdlog::set_default_logger(logger);
 
     auto conf = loadConfig(L"./setting.json");
     if (!conf) [[unlikely]] {
-        fmt::println(stderr, "can't find settings");
+        spdlog::error("can't find settings");
         return -1;
     }
 
@@ -42,7 +51,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     MainFrame win{ std::move(conf) };
     if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
         [[unlikely]] {
-        fmt::println(stderr, "window create failed!");
+        spdlog::error("window create failed!");
         return -1;
     }
 

@@ -5,7 +5,7 @@
 #include <memory>
 
 #include <yyjson.h>
-#include <fmt/format.h>
+#include <spdlog/spdlog.h>
 
 constexpr size_t PRE_RESERVE_SIZE = 64;
 
@@ -72,14 +72,14 @@ auto loadConfig(const std::wstring_view path) -> ConfigHandle {
     auto full_path = std::filesystem::canonical(path, ec);
 
     if (ec) [[unlikely]] {
-        fmt::println(stderr, "can't resolve config path");
+        spdlog::error("can't resolve config path");
         return {};
     }
 
     std::ifstream ifs{ full_path, std::ios::binary }; // MSVC STL 直接支持宽路径
 
     if (!ifs) [[unlikely]] {
-        fmt::println(stderr, "can't open config file");
+        spdlog::error("can't open config file");
         return {};
     }
 
@@ -91,14 +91,14 @@ auto loadConfig(const std::wstring_view path) -> ConfigHandle {
         {});
 
     if (!config_doc) [[unlikely]] {
-        fmt::println(stderr, "can't parse config");
+        spdlog::error("can't parse config");
         return {};
     }
 
     yyjson_val *root_array = yyjson_doc_get_root(config_doc.get());
 
     if (!yyjson_is_arr(root_array)) [[unlikely]] {
-        fmt::println(stderr, "config root must be an array");
+        spdlog::error("config root must be an array");
         return {};
     }
 
