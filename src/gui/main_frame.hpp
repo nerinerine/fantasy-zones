@@ -18,7 +18,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame(ConfigHandle config);
+    MainFrame();
     MainFrame(const MainFrame &rhs) = delete;
     MainFrame(MainFrame &&rhs) = delete;
     MainFrame &operator=(const MainFrame &rhs) = delete;
@@ -68,9 +68,10 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     // NOLINTEND
   private:
     void moveToMousePos();
-    ConfigHandle m_config;
+    ConfigHandle m_profile;
     HilightRect m_hilight;
     std::optional<CRect> m_target_area;
     std::optional<TrayIcon<1>> m_tray_icon;
     std::optional<IconGuard> m_icon_guard;
+    std::vector<std::wstring> m_profile_paths;
 };

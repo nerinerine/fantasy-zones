@@ -15,7 +15,7 @@ constexpr int HIT_BOX_SIZE = 15;
 
 #include "../helper/defer/import.hpp"
 void MainFrame::DoPaint(HDC hdc, RECT rect) {
-    const auto &grids = unwrapConfig(*m_config);
+    const auto &grids = unwrapConfig(*m_profile);
 
     DrawHandle draw_handle{ hdc };
 

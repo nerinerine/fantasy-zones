@@ -7,7 +7,6 @@
 
 #include "gui/main_frame.hpp"
 #include "llhook/hook_manager.hpp"
-#include "config/config.hpp"
 
 #include "helper/defer/import.hpp"
 int WINAPI _tWinMain(HINSTANCE hInst,
@@ -30,12 +29,6 @@ int WINAPI _tWinMain(HINSTANCE hInst,
 #endif
     spdlog::set_default_logger(logger);
 
-    auto conf = loadConfig(L"./setting.json");
-    if (!conf) [[unlikely]] {
-        spdlog::error("can't find settings");
-        return -1;
-    }
-
     HRESULT hRes = ::CoInitialize(nullptr);
     ATLASSERT(SUCCEEDED(hRes));
     DEFER(::CoUninitialize);
@@ -48,7 +41,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     _Module.AddMessageLoop(&loop);
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
-    MainFrame win{ std::move(conf) };
+    MainFrame win{};
     if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
         [[unlikely]] {
         spdlog::error("window create failed!");
