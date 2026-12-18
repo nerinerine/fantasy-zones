@@ -4,7 +4,7 @@
 #include <atlwinx.h>
 #include <atltheme.h>
 #include "../helper/events.hpp"
-#include "../config/config.hpp"
+#include "../profile/profile.hpp"
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"
 #include "../tray/icon_guard.hpp"
@@ -68,7 +68,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     // NOLINTEND
   private:
     void moveToMousePos();
-    ConfigHandle m_profile;
+    ProfileHandle m_profile;
     HilightRect m_hilight;
     std::optional<CRect> m_target_area;
     std::optional<TrayIcon<1>> m_tray_icon;

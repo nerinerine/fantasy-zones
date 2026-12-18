@@ -1,5 +1,5 @@
 #include "main_frame.hpp"
-#include "../config/config_dir.hpp"
+#include "../profile/profile_dir.hpp"
 
 MainFrame::MainFrame()
     : BorderLessWindow<MainFrame>(),
@@ -9,8 +9,8 @@ MainFrame::MainFrame()
       m_target_area(std::nullopt),
       m_tray_icon(),
       m_icon_guard(),
-      m_profile_paths(getConfigsInDir(L"./profile")) {
-    m_profile = loadConfig(m_profile_paths.at(0));
+      m_profile_paths(getProfilesInDir(L"./profile")) {
+    m_profile = loadProfile(m_profile_paths.at(0));
     if (!m_profile) [[unlikely]] {
         spdlog::error("can't load profile");
         std::terminate();

@@ -1,4 +1,4 @@
-#include "config_dir.hpp"
+#include "profile_dir.hpp"
 #include <filesystem>
 #include <ranges>
 
@@ -8,7 +8,7 @@ namespace fs = std::filesystem;
 namespace stdr = std::ranges;
 namespace stdv = std::ranges::views;
 
-std::vector<std::wstring> getConfigsInDir(std::wstring_view dir_path_str) {
+std::vector<std::wstring> getProfilesInDir(std::wstring_view dir_path_str) {
     std::error_code ec{};
     fs::path dir_path{ dir_path_str };
     if (!fs::is_directory(dir_path)) {

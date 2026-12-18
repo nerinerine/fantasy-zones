@@ -5,7 +5,7 @@
 #include <functional>
 #include <gsl/util>
 
-#include "../config/config_detail.hpp"
+#include "../profile/profile_detail.hpp"
 #include "../desktop_info/atlinfo.hpp"
 
 namespace stdr = std::ranges;
@@ -15,7 +15,7 @@ constexpr int HIT_BOX_SIZE = 15;
 
 #include "../helper/defer/import.hpp"
 void MainFrame::DoPaint(HDC hdc, RECT rect) {
-    const auto &grids = unwrapConfig(*m_profile);
+    const auto &grids = unwrapProfile(*m_profile);
 
     DrawHandle draw_handle{ hdc };
 
