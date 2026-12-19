@@ -42,22 +42,16 @@ WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
                              reinterpret_cast<WINEVENTPROC>(getCode()),
                              0,
                              0,
-                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS)) {
+                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS),
+             {}) {
     if (!m_hook) [[unlikely]] {
         spdlog::error("WinEventHook set hook error: {}", GetLastError());
         return;
     }
 }
 
-WinEventHook::~WinEventHook() {
-    if (m_hook) {
-        UnhookWinEvent(m_hook);
-    }
-}
-
 WinEventHook::WinEventHook(WinEventHook &&rhs)
-    : WinEventHookBase(std::move(rhs)), m_hook(rhs.m_hook) {
-    rhs.m_hook = nullptr;
+    : WinEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
 }
 
 WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) {
@@ -66,13 +60,7 @@ WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) {
     }
 
     WinEventHookBase::operator=(std::move(rhs));
-
-    if (m_hook) {
-        UnhookWinEvent(m_hook);
-    }
-
-    m_hook = rhs.m_hook;
-    rhs.m_hook = nullptr;
+    m_hook = std::move(rhs.m_hook);
     return *this;
 }
 

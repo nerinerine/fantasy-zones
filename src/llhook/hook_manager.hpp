@@ -2,8 +2,11 @@
 
 #include <array>
 #include <memory>
+#include <type_traits>
 #include <atltypes.h>
+
 #include "ffi_closure_base.hpp"
+#include "../helper/unique_deleter.hpp"
 
 struct UserState {
     HWND message_target;
@@ -12,6 +15,12 @@ struct UserState {
 };
 
 void submitWindowEvent(UserState &user_state);
+
+using UniqueHHOOK = std::unique_ptr<std::remove_pointer_t<HHOOK>,
+                                    UniqueDeleter<::UnhookWindowsHookEx>>;
+using UniqueHWINEVENTHOOK =
+    std::unique_ptr<std::remove_pointer_t<HWINEVENTHOOK>,
+                    UniqueDeleter<::UnhookWinEvent>>;
 
 class KeyboardHook;
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
@@ -23,7 +32,7 @@ class KeyboardHook final : public KeyboardHookBase {
     KeyboardHook(KeyboardHook &&);
     KeyboardHook &operator=(const KeyboardHook &) = delete;
     KeyboardHook &operator=(KeyboardHook &&);
-    ~KeyboardHook();
+    ~KeyboardHook() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
@@ -31,7 +40,7 @@ class KeyboardHook final : public KeyboardHookBase {
     static FfiCallBack getCallBack();
 
   private:
-    HHOOK m_hook;
+    UniqueHHOOK m_hook;
 };
 
 class WinEventHook;
@@ -44,7 +53,7 @@ class WinEventHook final : public WinEventHookBase {
     WinEventHook(WinEventHook &&);
     WinEventHook &operator=(const WinEventHook &) = delete;
     WinEventHook &operator=(WinEventHook &&);
-    ~WinEventHook();
+    ~WinEventHook() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
@@ -52,5 +61,5 @@ class WinEventHook final : public WinEventHookBase {
     static FfiCallBack getCallBack();
 
   private:
-    HWINEVENTHOOK m_hook;
+    UniqueHWINEVENTHOOK m_hook;
 };

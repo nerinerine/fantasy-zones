@@ -48,23 +48,16 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                                reinterpret_cast<HOOKPROC>(getCode()), // 回调
                                nullptr, //意义不明的参数
                                0        //0表示全局hook
-                               )) {
+                               ),
+             {}) {
     if (!m_hook) [[unlikely]] {
         spdlog::error("KeyboardHook set hook error: {}", GetLastError());
         return;
     }
 }
 
-KeyboardHook::~KeyboardHook() {
-    if (m_hook) {
-        UnhookWindowsHookEx(m_hook);
-        m_hook = nullptr;
-    }
-}
-
 KeyboardHook::KeyboardHook(KeyboardHook &&rhs)
-    : KeyboardHookBase(std::move(rhs)), m_hook(rhs.m_hook) {
-    rhs.m_hook = nullptr;
+    : KeyboardHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
 }
 
 KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) {
@@ -73,13 +66,7 @@ KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) {
     }
 
     KeyboardHookBase::operator=(std::move(rhs));
-
-    if (m_hook) {
-        UnhookWindowsHookEx(m_hook);
-    }
-
-    m_hook = rhs.m_hook;
-    rhs.m_hook = nullptr;
+    m_hook = std::move(rhs.m_hook);
     return *this;
 }
 

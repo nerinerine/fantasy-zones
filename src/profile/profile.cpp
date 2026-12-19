@@ -7,6 +7,8 @@
 #include <yyjson.h>
 #include <spdlog/spdlog.h>
 
+#include "../helper/unique_deleter.hpp"
+
 constexpr size_t PRE_RESERVE_SIZE = 64;
 
 namespace {
@@ -59,9 +61,7 @@ GridItem genGridWith(yyjson_val *const config_item) {
     return GridItem{ rect };
 }
 
-#include "../helper/unique_deleter/import.hpp"
-UNIQUE_DELETER(YYjsonDeleter, yyjson_doc_free)
-#include "../helper/unique_deleter/undef.hpp"
+using YYjsonDeleter = UniqueDeleter<yyjson_doc_free>;
 
 } // namespace
 
