@@ -17,7 +17,7 @@ void keyboardLLEventCallBack(ffi_cif *cif,
     auto &user_state = *static_cast<UserState *>(user_data);
 
     // 取出入参
-    std::span<void *> arg_ptr_view{ args, KeyboardHook::ARG_SIZE };
+    std::span<void *> arg_ptr_view{ args, KeyboardEventHook::ARG_SIZE };
     auto nCode = *static_cast<int *>(gsl::at(arg_ptr_view, 0));
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
@@ -41,7 +41,7 @@ void keyboardLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
+KeyboardEventHook::KeyboardEventHook(std::shared_ptr<UserState> &user_state)
     : KeyboardHookBase(user_state),
       m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
                                // NOLINTNEXTLINE:libffi保证了这确实是安全的
@@ -51,16 +51,16 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
                                ),
              {}) {
     if (!m_hook) [[unlikely]] {
-        spdlog::error("KeyboardHook set hook error: {}", GetLastError());
+        spdlog::error("KeyboardEventHook set hook error: {}", GetLastError());
         return;
     }
 }
 
-KeyboardHook::KeyboardHook(KeyboardHook &&rhs) noexcept
+KeyboardEventHook::KeyboardEventHook(KeyboardEventHook &&rhs) noexcept
     : KeyboardHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
 }
 
-KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) noexcept {
+KeyboardEventHook &KeyboardEventHook::operator=(KeyboardEventHook &&rhs) noexcept {
     if (this == &rhs) {
         return *this;
     }
@@ -72,17 +72,17 @@ KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) noexcept {
 
 // FfiClosureBase used
 
-std::array<ffi_type *, KeyboardHook::ARG_SIZE> &KeyboardHook::getArgTypes() {
+std::array<ffi_type *, KeyboardEventHook::ARG_SIZE> &KeyboardEventHook::getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = { &ffi_type_sint,
                                                     &ffi_type_pointer,
                                                     &ffi_type_pointer };
     return val;
 }
 
-ffi_type *KeyboardHook::getReturnType() {
+ffi_type *KeyboardEventHook::getReturnType() {
     return &ffi_type_pointer;
 }
 
-FfiCallBack KeyboardHook::getCallBack() {
+FfiCallBack KeyboardEventHook::getCallBack() {
     return keyboardLLEventCallBack;
 }

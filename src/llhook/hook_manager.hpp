@@ -22,17 +22,17 @@ using UniqueHWINEVENTHOOK =
     std::unique_ptr<std::remove_pointer_t<HWINEVENTHOOK>,
                     UniqueDeleter<::UnhookWinEvent>>;
 
-class KeyboardHook;
+class KeyboardEventHook;
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using KeyboardHookBase = FfiClosureBase<KeyboardHook, UserState, 3>;
-class KeyboardHook final : public KeyboardHookBase {
+using KeyboardHookBase = FfiClosureBase<KeyboardEventHook, UserState, 3>;
+class KeyboardEventHook final : public KeyboardHookBase {
   public:
-    KeyboardHook(std::shared_ptr<UserState> &user_state);
-    KeyboardHook(const KeyboardHook &) = delete;
-    KeyboardHook(KeyboardHook &&) noexcept;
-    KeyboardHook &operator=(const KeyboardHook &) = delete;
-    KeyboardHook &operator=(KeyboardHook &&) noexcept;
-    ~KeyboardHook() = default;
+    KeyboardEventHook(std::shared_ptr<UserState> &user_state);
+    KeyboardEventHook(const KeyboardEventHook &) = delete;
+    KeyboardEventHook(KeyboardEventHook &&) noexcept;
+    KeyboardEventHook &operator=(const KeyboardEventHook &) = delete;
+    KeyboardEventHook &operator=(KeyboardEventHook &&) noexcept;
+    ~KeyboardEventHook() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
