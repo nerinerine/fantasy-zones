@@ -50,11 +50,11 @@ WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
     }
 }
 
-WinEventHook::WinEventHook(WinEventHook &&rhs)
+WinEventHook::WinEventHook(WinEventHook &&rhs) noexcept
     : WinEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
 }
 
-WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) {
+WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) noexcept {
     if (this == &rhs) {
         return *this;
     }

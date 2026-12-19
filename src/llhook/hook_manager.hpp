@@ -29,9 +29,9 @@ class KeyboardHook final : public KeyboardHookBase {
   public:
     KeyboardHook(std::shared_ptr<UserState> &user_state);
     KeyboardHook(const KeyboardHook &) = delete;
-    KeyboardHook(KeyboardHook &&);
+    KeyboardHook(KeyboardHook &&) noexcept;
     KeyboardHook &operator=(const KeyboardHook &) = delete;
-    KeyboardHook &operator=(KeyboardHook &&);
+    KeyboardHook &operator=(KeyboardHook &&) noexcept;
     ~KeyboardHook() = default;
 
     // FfiClosureBase used
@@ -50,9 +50,9 @@ class WinEventHook final : public WinEventHookBase {
   public:
     WinEventHook(std::shared_ptr<UserState> &user_state);
     WinEventHook(const WinEventHook &) = delete;
-    WinEventHook(WinEventHook &&);
+    WinEventHook(WinEventHook &&) noexcept;
     WinEventHook &operator=(const WinEventHook &) = delete;
-    WinEventHook &operator=(WinEventHook &&);
+    WinEventHook &operator=(WinEventHook &&) noexcept;
     ~WinEventHook() = default;
 
     // FfiClosureBase used

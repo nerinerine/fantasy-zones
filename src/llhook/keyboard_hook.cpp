@@ -56,11 +56,11 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
     }
 }
 
-KeyboardHook::KeyboardHook(KeyboardHook &&rhs)
+KeyboardHook::KeyboardHook(KeyboardHook &&rhs) noexcept
     : KeyboardHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
 }
 
-KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) {
+KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) noexcept {
     if (this == &rhs) {
         return *this;
     }

@@ -8,11 +8,16 @@
 #include <ffi.h>
 #include <spdlog/spdlog.h>
 
+#include "../helper/unique_deleter.hpp"
+
 // 使用libffi创建closure的方式解决了callback不能附加user_data的问题
 // 除了入参类型转换的部分可能存在问题，其他的部分都用比较优雅的方式解决了
 // 虽然知道微软不给llhook的callback附加user_data是有性能或者其他各种各样的考虑
 // （可能也有点历史问题在里面）
 // 但这并不妨碍我们软8分钱不是吗（
+
+using uniqueClosure =
+    std::unique_ptr<ffi_closure, UniqueDeleter<ffi_closure_free>>;
 
 using FfiCallBack = void (*)(ffi_cif *cif,
                              void *ret,
@@ -32,7 +37,8 @@ class FfiClosureBase {
   public:
     static constexpr size_t ARG_SIZE = V_ARG_SIZE;
     FfiClosureBase(std::shared_ptr<TUserData> user_data)
-        : m_cif(std::make_unique<ffi_cif>()),
+        : m_closure(nullptr, {}),
+          m_cif(std::make_unique<ffi_cif>()),
           m_user_data(std::move(user_data)) {
         static_assert(isFfiClosureHook<TDerived, ARG_SIZE>);
 
@@ -48,14 +54,14 @@ class FfiClosureBase {
             std::terminate();
         }
 
-        m_closure = static_cast<ffi_closure *>(
-            ffi_closure_alloc(sizeof(ffi_closure), &m_code));
+        m_closure.reset(static_cast<ffi_closure *>(
+            ffi_closure_alloc(sizeof(ffi_closure), &m_code)));
         if (!m_closure) [[unlikely]] {
             spdlog::error("can't alloc closure");
             std::terminate();
         }
 
-        stat = ffi_prep_closure_loc(m_closure,
+        stat = ffi_prep_closure_loc(m_closure.get(),
                                     m_cif.get(),
                                     TDerived::getCallBack(),
                                     m_user_data.get(),
@@ -66,29 +72,25 @@ class FfiClosureBase {
         }
     }
 
-    FfiClosureBase(FfiClosureBase &&rhs)
+    FfiClosureBase(FfiClosureBase &&rhs) noexcept
         : m_code(rhs.m_code),
-          m_closure(rhs.m_closure),
+          m_closure(std::move(rhs.m_closure)),
           m_cif(std::move(rhs.m_cif)),
           m_user_data(std::move(rhs.m_user_data)) {
         rhs.m_code = nullptr;
-        rhs.m_closure = nullptr;
     }
 
-    FfiClosureBase &operator=(FfiClosureBase &&rhs) {
+    FfiClosureBase &operator=(FfiClosureBase &&rhs) noexcept {
         if (this == &rhs) {
             return *this;
         }
 
-        cleanUp();
-
         m_code = rhs.m_code;
-        m_closure = rhs.m_closure;
+        m_closure = std::move(rhs.m_closure);
         m_cif = std::move(rhs.m_cif);
         m_user_data = std::move(rhs.m_user_data);
 
         rhs.m_code = nullptr;
-        rhs.m_closure = nullptr;
         return *this;
     }
 
@@ -100,21 +102,11 @@ class FfiClosureBase {
         return m_code;
     }
 
-    ~FfiClosureBase() {
-        cleanUp();
-    }
+    ~FfiClosureBase() = default;
 
   private:
-    void cleanUp() {
-        if (m_closure) {
-            ffi_closure_free(m_closure);
-        }
-        m_code = nullptr;
-        m_closure = nullptr;
-        m_cif = nullptr;
-    }
     void *m_code{};
-    ffi_closure *m_closure{};
+    uniqueClosure m_closure;
     std::unique_ptr<ffi_cif> m_cif;
     std::shared_ptr<TUserData> m_user_data;
 };
