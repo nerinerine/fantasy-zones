@@ -71,7 +71,7 @@ LRESULT MainFrame::onTrayIcon(UINT uMsg, WPARAM wParam, LPARAM lParam) {
     const auto iconid = HIWORD(lParam);
 
     if (icon_msg == WM_RBUTTONUP) {
-        PostQuitMessage(0);
+        PostMessageW(WM_CLOSE);
     }
 
     return 0;

@@ -57,7 +57,9 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
-    CHAIN_MSG_MAP_MEMBER((*m_icon_guard))
+    if (m_icon_guard) {
+        CHAIN_MSG_MAP_MEMBER((*m_icon_guard))
+    }
 
     END_MSG_MAP()
 

@@ -41,57 +41,14 @@ void keyboardLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-std::array<ffi_type *, KeyboardHook::ARG_SIZE> &KeyboardHook::getArgTypes() {
-    static std::array<ffi_type *, ARG_SIZE> val = { &ffi_type_sint,
-                                                    &ffi_type_pointer,
-                                                    &ffi_type_pointer };
-    return val;
-}
-
 KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
-    : m_cif(std::make_unique<ffi_cif>()),
-      m_closure(),
-      m_hook(),
-      m_user_state(user_state) {
-    auto stat = ffi_prep_cif(m_cif.get(),
-                             FFI_DEFAULT_ABI,
-                             getArgTypes().size(),
-                             &ffi_type_pointer,
-                             getArgTypes().data());
-    if (stat != FFI_OK) [[unlikely]] {
-        spdlog::error("KeyboardHook can't init ffi_cif:{}",
-                      static_cast<int>(stat));
-        std::terminate();
-    }
-
-    void *code_ptr = nullptr;
-    m_closure = static_cast<ffi_closure *>(
-        ffi_closure_alloc(sizeof(ffi_closure), &code_ptr));
-    if (!m_closure) [[unlikely]] {
-        spdlog::error("KeyboardHook can't alloc closure");
-        std::terminate();
-    }
-
-    stat = ffi_prep_closure_loc(m_closure,
-                                m_cif.get(),
-                                keyboardLLEventCallBack,
-                                m_user_state.get(),
-                                code_ptr);
-    if (stat != FFI_OK) [[unlikely]] {
-        spdlog::error("KeyboardHook can't config closure:{}",
-                      static_cast<int>(stat));
-        std::terminate();
-    }
-
-    // NOLINTNEXTLINE:libffi保证了这确实是安全的
-    auto callback_ptr = reinterpret_cast<HOOKPROC>(code_ptr);
-
-    m_hook = SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
-                               callback_ptr,   // 回调
-                               nullptr,        //意义不明的参数
-                               0               //0表示全局hook
-    );
-
+    : KeyboardHookBase(user_state),
+      m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
+                               // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                               reinterpret_cast<HOOKPROC>(getCode()), // 回调
+                               nullptr, //意义不明的参数
+                               0        //0表示全局hook
+                               )) {
     if (!m_hook) [[unlikely]] {
         spdlog::error("KeyboardHook set hook error: {}", GetLastError());
         return;
@@ -99,20 +56,14 @@ KeyboardHook::KeyboardHook(std::shared_ptr<UserState> &user_state)
 }
 
 KeyboardHook::~KeyboardHook() {
-    if (m_closure) {
-        ffi_closure_free(m_closure);
-    }
     if (m_hook) {
         UnhookWindowsHookEx(m_hook);
+        m_hook = nullptr;
     }
 }
 
 KeyboardHook::KeyboardHook(KeyboardHook &&rhs)
-    : m_cif(std::move(rhs.m_cif)),
-      m_closure(rhs.m_closure),
-      m_hook(rhs.m_hook),
-      m_user_state(std::move(rhs.m_user_state)) {
-    rhs.m_closure = nullptr;
+    : KeyboardHookBase(std::move(rhs)), m_hook(rhs.m_hook) {
     rhs.m_hook = nullptr;
 }
 
@@ -121,12 +72,30 @@ KeyboardHook &KeyboardHook::operator=(KeyboardHook &&rhs) {
         return *this;
     }
 
-    m_cif = std::move(rhs.m_cif);
-    m_closure = rhs.m_closure;
-    m_hook = rhs.m_hook;
-    m_user_state = std::move(rhs.m_user_state);
+    KeyboardHookBase::operator=(std::move(rhs));
 
-    rhs.m_closure = nullptr;
+    if (m_hook) {
+        UnhookWindowsHookEx(m_hook);
+    }
+
+    m_hook = rhs.m_hook;
     rhs.m_hook = nullptr;
     return *this;
+}
+
+// FfiClosureBase used
+
+std::array<ffi_type *, KeyboardHook::ARG_SIZE> &KeyboardHook::getArgTypes() {
+    static std::array<ffi_type *, ARG_SIZE> val = { &ffi_type_sint,
+                                                    &ffi_type_pointer,
+                                                    &ffi_type_pointer };
+    return val;
+}
+
+ffi_type *KeyboardHook::getReturnType() {
+    return &ffi_type_pointer;
+}
+
+FfiCallBack KeyboardHook::getCallBack() {
+    return keyboardLLEventCallBack;
 }

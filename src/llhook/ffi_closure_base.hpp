@@ -2,30 +2,41 @@
 #include <memory>
 #include <array>
 #include <concepts>
+#include <utility>
+#include <exception>
 
 #include <ffi.h>
 #include <spdlog/spdlog.h>
 
+// 使用libffi创建closure的方式解决了callback不能附加user_data的问题
+// 除了入参类型转换的部分可能存在问题，其他的部分都用比较优雅的方式解决了
+// 虽然知道微软不给llhook的callback附加user_data是有性能或者其他各种各样的考虑
+// （可能也有点历史问题在里面）
+// 但这并不妨碍我们软8分钱不是吗（
+
+using FfiCallBack = void (*)(ffi_cif *cif,
+                             void *ret,
+                             void **args,
+                             void *user_data);
+
 template <typename T, size_t ARG_SIZE>
-concept isFfiClosureHook = requires(T v) {
+concept isFfiClosureHook = requires {
     { T::getArgTypes() } -> std::same_as<std::array<ffi_type *, ARG_SIZE> &>;
     { T::getReturnType() } -> std::same_as<ffi_type *>;
-    {
-        v->getCallBack()
-    } -> std::same_as<
-        void (*)(ffi_cif * cif, void *ret, void * * args, void *user_data)>;
+    { T::getCallBack() } -> std::same_as<FfiCallBack>;
 };
 
-template <typename TDerived, typename TUserData, size_t ARG_SIZE>
+template <typename TDerived, typename TUserData, size_t V_ARG_SIZE>
 class FfiClosureBase {
     // 用户**应当**自行保证在构造/析构函数中管理hook对象
   public:
+    static constexpr size_t ARG_SIZE = V_ARG_SIZE;
     FfiClosureBase(std::shared_ptr<TUserData> user_data)
-        : m_cif(std::make_unique<ffi_cif>()), m_user_data(user_data) {
+        : m_cif(std::make_unique<ffi_cif>()),
+          m_user_data(std::move(user_data)) {
         static_assert(isFfiClosureHook<TDerived, ARG_SIZE>);
 
-        auto *self = static_cast<TDerived *>(this);
-        const auto &types = TDerived::getArgTypes();
+        auto &types = TDerived::getArgTypes();
         auto stat = ffi_prep_cif(m_cif.get(),
                                  FFI_DEFAULT_ABI,
                                  types.size(),
@@ -46,7 +57,7 @@ class FfiClosureBase {
 
         stat = ffi_prep_closure_loc(m_closure,
                                     m_cif.get(),
-                                    self->getCallBack(),
+                                    TDerived::getCallBack(),
                                     m_user_data.get(),
                                     m_code);
         if (stat != FFI_OK) [[unlikely]] {
@@ -56,9 +67,11 @@ class FfiClosureBase {
     }
 
     FfiClosureBase(FfiClosureBase &&rhs)
-        : m_cif(std::move(rhs.m_cif)),
+        : m_code(rhs.m_code),
           m_closure(rhs.m_closure),
+          m_cif(std::move(rhs.m_cif)),
           m_user_data(std::move(rhs.m_user_data)) {
+        rhs.m_code = nullptr;
         rhs.m_closure = nullptr;
     }
 
@@ -69,10 +82,12 @@ class FfiClosureBase {
 
         cleanUp();
 
-        m_cif = std::move(rhs.m_cif);
+        m_code = rhs.m_code;
         m_closure = rhs.m_closure;
+        m_cif = std::move(rhs.m_cif);
         m_user_data = std::move(rhs.m_user_data);
 
+        rhs.m_code = nullptr;
         rhs.m_closure = nullptr;
         return *this;
     }
@@ -91,10 +106,10 @@ class FfiClosureBase {
 
   private:
     void cleanUp() {
-        auto *self = static_cast<TDerived *>(this);
         if (m_closure) {
             ffi_closure_free(m_closure);
         }
+        m_code = nullptr;
         m_closure = nullptr;
         m_cif = nullptr;
     }
