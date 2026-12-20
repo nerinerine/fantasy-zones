@@ -33,6 +33,39 @@ void winEventCallBack(ffi_cif *cif, void *ret, void **args, void *user_data) {
 }
 } // namespace
 
+WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
+    : WinEventHookBase(user_state),
+      m_hook(SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART,
+                             EVENT_SYSTEM_MOVESIZEEND,
+                             nullptr,
+                             // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                             reinterpret_cast<WINEVENTPROC>(getCode()),
+                             0,
+                             0,
+                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS),
+             {}) {
+    if (!m_hook) [[unlikely]] {
+        spdlog::error("WinEventHook set hook error: {}", GetLastError());
+        return;
+    }
+}
+
+WinEventHook::WinEventHook(WinEventHook &&rhs) noexcept
+    : WinEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
+}
+
+WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) noexcept {
+    if (this == &rhs) {
+        return *this;
+    }
+
+    WinEventHookBase::operator=(std::move(rhs));
+    m_hook = std::move(rhs.m_hook);
+    return *this;
+}
+
+// FfiClosureBase used
+
 std::array<ffi_type *, WinEventHook::ARG_SIZE> &WinEventHook::getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = {
         &ffi_type_pointer, &ffi_type_ulong, &ffi_type_pointer, &ffi_type_slong,
@@ -42,84 +75,10 @@ std::array<ffi_type *, WinEventHook::ARG_SIZE> &WinEventHook::getArgTypes() {
     return val;
 }
 
-WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
-    : m_cif(std::make_unique<ffi_cif>()),
-      m_closure(),
-      m_hook(),
-      m_user_state(user_state) {
-    auto stat = ffi_prep_cif(m_cif.get(),
-                             FFI_DEFAULT_ABI,
-                             getArgTypes().size(),
-                             &ffi_type_void,
-                             getArgTypes().data());
-    if (stat != FFI_OK) [[unlikely]] {
-        spdlog::error("WinEventHook can't init ffi_cif:{}",
-                      static_cast<int>(stat));
-        std::terminate();
-    }
-
-    void *code_ptr = nullptr;
-    m_closure = static_cast<ffi_closure *>(
-        ffi_closure_alloc(sizeof(ffi_closure), &code_ptr));
-    if (!m_closure) [[unlikely]] {
-        spdlog::error("WinEventHook can't alloc closure");
-        std::terminate();
-    }
-
-    stat = ffi_prep_closure_loc(
-        m_closure, m_cif.get(), winEventCallBack, m_user_state.get(), code_ptr);
-    if (stat != FFI_OK) [[unlikely]] {
-        spdlog::error("WinEventHook can't config closure:{}",
-                      static_cast<int>(stat));
-        std::terminate();
-    }
-
-    // NOLINTNEXTLINE:libffi保证了这确实是安全的
-    auto callback_ptr = reinterpret_cast<WINEVENTPROC>(code_ptr);
-
-    m_hook = SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART,
-                             EVENT_SYSTEM_MOVESIZEEND,
-                             nullptr,
-                             callback_ptr,
-                             0,
-                             0,
-                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
-
-    if (!m_hook) [[unlikely]] {
-        spdlog::error("WinEventHook set hook error: {}", GetLastError());
-        return;
-    }
+ffi_type *WinEventHook::getReturnType() {
+    return &ffi_type_void;
 }
 
-WinEventHook::~WinEventHook() {
-    if (m_closure) {
-        ffi_closure_free(m_closure);
-    }
-    if (m_hook) {
-        UnhookWinEvent(m_hook);
-    }
-}
-
-WinEventHook::WinEventHook(WinEventHook &&rhs)
-    : m_cif(std::move(rhs.m_cif)),
-      m_closure(rhs.m_closure),
-      m_hook(rhs.m_hook),
-      m_user_state(std::move(rhs.m_user_state)) {
-    rhs.m_closure = nullptr;
-    rhs.m_hook = nullptr;
-}
-
-WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) {
-    if (this == &rhs) {
-        return *this;
-    }
-
-    m_cif = std::move(rhs.m_cif);
-    m_closure = rhs.m_closure;
-    m_hook = rhs.m_hook;
-    m_user_state = std::move(rhs.m_user_state);
-
-    rhs.m_closure = nullptr;
-    rhs.m_hook = nullptr;
-    return *this;
+FfiCallBack WinEventHook::getCallBack() {
+    return winEventCallBack;
 }

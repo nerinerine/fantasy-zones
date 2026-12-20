@@ -1,11 +1,23 @@
 #include "main_frame.hpp"
+#include "../profile/profile_dir.hpp"
 
-MainFrame::MainFrame(ConfigHandle config)
+MainFrame::MainFrame()
     : BorderLessWindow<MainFrame>(),
       m_bMsgHandled(),
-      m_config(std::move(config)),
+      m_profile(),
       m_hilight({}),
       m_target_area(std::nullopt),
       m_tray_icon(),
-      m_icon_guard() {
+      m_icon_guard(),
+      m_profile_paths(getProfilesInDir(L"./profile")),
+      m_profile_paths_iter() {
+    if (m_profile_paths.empty()) {
+        spdlog::error("no profile in it");
+        std::terminate();
+    }
+    m_profile_paths_iter = m_profile_paths.cbegin();
+    m_profile = loadProfile(*m_profile_paths_iter);
+    if (!m_profile) [[unlikely]] {
+        std::terminate();
+    }
 }

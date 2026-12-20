@@ -7,7 +7,6 @@
 
 #include "gui/main_frame.hpp"
 #include "llhook/hook_manager.hpp"
-#include "config/config.hpp"
 
 #include "helper/defer/import.hpp"
 int WINAPI _tWinMain(HINSTANCE hInst,
@@ -29,12 +28,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     logger->set_level(spdlog::level::warn);
 #endif
     spdlog::set_default_logger(logger);
-
-    auto conf = loadConfig(L"./setting.json");
-    if (!conf) [[unlikely]] {
-        spdlog::error("can't find settings");
-        return -1;
-    }
+    spdlog::info("test info");
 
     HRESULT hRes = ::CoInitialize(nullptr);
     ATLASSERT(SUCCEEDED(hRes));
@@ -48,7 +42,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     _Module.AddMessageLoop(&loop);
     DEFER([]() { _Module.RemoveMessageLoop(); });
 
-    MainFrame win{ std::move(conf) };
+    MainFrame win{};
     if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
         [[unlikely]] {
         spdlog::error("window create failed!");
@@ -62,7 +56,8 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // 这里创建hook之后就可以放着不管了
     // loop.run的时候会自然的调用getMessage从而触发回调
     WinEventHook event_hook{ user_state };
-    KeyboardHook keyboard_hook{ user_state };
+    MouseEventHook mouse_hook{ user_state };
+    KeyboardEventHook keyboard_hook{ user_state };
 
     EmptyWorkingSet(GetCurrentProcess());
 

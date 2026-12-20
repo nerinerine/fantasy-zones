@@ -2,14 +2,11 @@
 
 #include <array>
 #include <memory>
+#include <type_traits>
 #include <atltypes.h>
-#include <ffi.h>
 
-// 使用libffi创建closure的方式解决了callback不能附加user_data的问题
-// 除了入参类型转换的部分可能存在问题，其他的部分都用比较优雅的方式解决了
-// 虽然知道微软不给llhook的callback附加user_data是有性能或者其他各种各样的考虑
-// （可能也有点历史问题在里面）
-// 但这并不妨碍我们软8分钱不是吗（
+#include "ffi_closure_base.hpp"
+#include "../helper/unique_deleter.hpp"
 
 struct UserState {
     HWND message_target;
@@ -19,38 +16,70 @@ struct UserState {
 
 void submitWindowEvent(UserState &user_state);
 
-class KeyboardHook final {
+using UniqueHHOOK = std::unique_ptr<std::remove_pointer_t<HHOOK>,
+                                    UniqueDeleter<::UnhookWindowsHookEx>>;
+using UniqueHWINEVENTHOOK =
+    std::unique_ptr<std::remove_pointer_t<HWINEVENTHOOK>,
+                    UniqueDeleter<::UnhookWinEvent>>;
+
+class KeyboardEventHook;
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
+using KeyboardEventHookBase = FfiClosureBase<KeyboardEventHook, UserState, 3>;
+class KeyboardEventHook final : public KeyboardEventHookBase {
   public:
-    KeyboardHook(std::shared_ptr<UserState> &user_state);
-    KeyboardHook(const KeyboardHook &) = delete;
-    KeyboardHook(KeyboardHook &&);
-    KeyboardHook &operator=(const KeyboardHook &) = delete;
-    KeyboardHook &operator=(KeyboardHook &&);
-    ~KeyboardHook();
-    static constexpr size_t ARG_SIZE = 3;
+    KeyboardEventHook(std::shared_ptr<UserState> &user_state);
+    KeyboardEventHook(const KeyboardEventHook &) = delete;
+    KeyboardEventHook(KeyboardEventHook &&) noexcept;
+    KeyboardEventHook &operator=(const KeyboardEventHook &) = delete;
+    KeyboardEventHook &operator=(KeyboardEventHook &&) noexcept;
+    ~KeyboardEventHook() = default;
+
+    // FfiClosureBase used
+    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
+    static ffi_type *getReturnType();
+    static FfiCallBack getCallBack();
 
   private:
-    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
-    std::unique_ptr<ffi_cif> m_cif;
-    ffi_closure *m_closure;
-    HHOOK m_hook;
-    std::shared_ptr<UserState> m_user_state;
+    UniqueHHOOK m_hook;
 };
 
-class WinEventHook final {
+class MouseEventHook;
+using MouseEventHookBase = FfiClosureBase<MouseEventHook, UserState, 3>;
+class MouseEventHook : public MouseEventHookBase {
+  public:
+    MouseEventHook(std::shared_ptr<UserState> &user_state);
+    MouseEventHook(const MouseEventHook &) = delete;
+    MouseEventHook(MouseEventHook &&) noexcept;
+    MouseEventHook &operator=(const MouseEventHook &) = delete;
+    MouseEventHook &operator=(MouseEventHook &&) noexcept;
+    ~MouseEventHook() = default;
+
+    // FfiClosureBase used
+    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
+    static ffi_type *getReturnType();
+    static FfiCallBack getCallBack();
+
+  private:
+    UniqueHHOOK m_hook;
+};
+
+class WinEventHook;
+// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
+using WinEventHookBase = FfiClosureBase<WinEventHook, UserState, 7>;
+class WinEventHook final : public WinEventHookBase {
   public:
     WinEventHook(std::shared_ptr<UserState> &user_state);
     WinEventHook(const WinEventHook &) = delete;
-    WinEventHook(WinEventHook &&);
+    WinEventHook(WinEventHook &&) noexcept;
     WinEventHook &operator=(const WinEventHook &) = delete;
-    WinEventHook &operator=(WinEventHook &&);
-    ~WinEventHook();
-    static constexpr size_t ARG_SIZE = 7;
+    WinEventHook &operator=(WinEventHook &&) noexcept;
+    ~WinEventHook() = default;
+
+    // FfiClosureBase used
+    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
+    static ffi_type *getReturnType();
+    static FfiCallBack getCallBack();
 
   private:
-    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
-    std::unique_ptr<ffi_cif> m_cif;
-    ffi_closure *m_closure;
-    HWINEVENTHOOK m_hook;
-    std::shared_ptr<UserState> m_user_state;
+    UniqueHWINEVENTHOOK m_hook;
 };

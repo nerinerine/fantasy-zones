@@ -1,4 +1,4 @@
-#include "config_detail.hpp"
+#include "profile_detail.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -6,6 +6,8 @@
 
 #include <yyjson.h>
 #include <spdlog/spdlog.h>
+
+#include "../helper/unique_deleter.hpp"
 
 constexpr size_t PRE_RESERVE_SIZE = 64;
 
@@ -59,13 +61,11 @@ GridItem genGridWith(yyjson_val *const config_item) {
     return GridItem{ rect };
 }
 
-#include "../helper/unique_deleter/import.hpp"
-UNIQUE_DELETER(YYjsonDeleter, yyjson_doc_free)
-#include "../helper/unique_deleter/undef.hpp"
+using YYjsonDeleter = UniqueDeleter<yyjson_doc_free>;
 
 } // namespace
 
-auto loadConfig(const std::wstring_view path) -> ConfigHandle {
+auto loadProfile(const std::wstring_view path) -> ProfileHandle {
     GridList grids{};
     grids.reserve(PRE_RESERVE_SIZE);
     std::error_code ec{};
@@ -109,13 +109,13 @@ auto loadConfig(const std::wstring_view path) -> ConfigHandle {
         grids.emplace_back(genGridWith(config_item));
     }
     grids.shrink_to_fit();
-    return ConfigHandle(new Config{ std::move(grids) }, {});
+    return ProfileHandle(new Profile{ std::move(grids) }, {});
 }
 
-auto unwrapConfig(const Config &conf) -> const GridList & {
+auto unwrapProfile(const Profile &conf) -> const GridList & {
     return conf.val;
 }
-auto unwrapConfig(Config &conf) -> GridList & {
+auto unwrapProfile(Profile &conf) -> GridList & {
     return conf.val;
 }
 
@@ -124,7 +124,7 @@ auto unwrapConfig(Config &conf) -> GridList & {
 // 只要用餐巾纸裹住就可以捡起来一样
 // 这点小小的妥协只要被包裹在封装中
 // 就没有问题吧...大概
-void ConfigDeleter::operator()(Config *cfg) noexcept {
+void ProfileDeleter::operator()(Profile *cfg) noexcept {
     // NOLINTNEXTLINE
     delete cfg;
 }
