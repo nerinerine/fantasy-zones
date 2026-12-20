@@ -56,13 +56,13 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
 
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
     MESSAGE_HANDLER_EX(WM_PREV_PROFILE,
-                       [](UINT uMsg, WPARAM wParam, LPARAM lParam) {
-                           spdlog::debug("prev profile");
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           switchToPrevProfile();
                            return 0;
                        })
     MESSAGE_HANDLER_EX(WM_NEXT_PROFILE,
-                       [](UINT uMsg, WPARAM wParam, LPARAM lParam) {
-                           spdlog::debug("next profile");
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           switchToNextProfile();
                            return 0;
                        })
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
@@ -78,12 +78,16 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
 #endif
 
     // NOLINTEND
+
   private:
     void moveToMousePos();
+    void switchToPrevProfile();
+    void switchToNextProfile();
     ProfileHandle m_profile;
     HilightRect m_hilight;
     std::optional<CRect> m_target_area;
     std::optional<TrayIcon<1>> m_tray_icon;
     std::optional<IconGuard> m_icon_guard;
     std::vector<std::wstring> m_profile_paths;
+    std::vector<std::wstring>::const_iterator m_profile_paths_iter;
 };
