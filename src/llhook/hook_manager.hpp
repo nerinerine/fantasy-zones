@@ -24,8 +24,8 @@ using UniqueHWINEVENTHOOK =
 
 class KeyboardEventHook;
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using KeyboardHookBase = FfiClosureBase<KeyboardEventHook, UserState, 3>;
-class KeyboardEventHook final : public KeyboardHookBase {
+using KeyboardEventHookBase = FfiClosureBase<KeyboardEventHook, UserState, 3>;
+class KeyboardEventHook final : public KeyboardEventHookBase {
   public:
     KeyboardEventHook(std::shared_ptr<UserState> &user_state);
     KeyboardEventHook(const KeyboardEventHook &) = delete;
@@ -33,6 +33,26 @@ class KeyboardEventHook final : public KeyboardHookBase {
     KeyboardEventHook &operator=(const KeyboardEventHook &) = delete;
     KeyboardEventHook &operator=(KeyboardEventHook &&) noexcept;
     ~KeyboardEventHook() = default;
+
+    // FfiClosureBase used
+    static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
+    static ffi_type *getReturnType();
+    static FfiCallBack getCallBack();
+
+  private:
+    UniqueHHOOK m_hook;
+};
+
+class MouseEventHook;
+using MouseEventHookBase = FfiClosureBase<MouseEventHook, UserState, 3>;
+class MouseEventHook : public MouseEventHookBase {
+  public:
+    MouseEventHook(std::shared_ptr<UserState> &user_state);
+    MouseEventHook(const MouseEventHook &) = delete;
+    MouseEventHook(MouseEventHook &&) noexcept;
+    MouseEventHook &operator=(const MouseEventHook &) = delete;
+    MouseEventHook &operator=(MouseEventHook &&) noexcept;
+    ~MouseEventHook() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();

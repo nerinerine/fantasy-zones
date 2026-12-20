@@ -55,6 +55,16 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MSG_WM_SHOWWINDOW(onShowWindow)
 
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
+    MESSAGE_HANDLER_EX(WM_PREV_PROFILE,
+                       [](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           spdlog::debug("prev profile");
+                           return 0;
+                       })
+    MESSAGE_HANDLER_EX(WM_NEXT_PROFILE,
+                       [](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           spdlog::debug("next profile");
+                           return 0;
+                       })
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
     if (m_icon_guard) {
