@@ -3,7 +3,7 @@
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
 #include <atltheme.h>
-#include "../helper/events.hpp"
+#include "events.hpp"
 #include "../profile/profile.hpp"
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"

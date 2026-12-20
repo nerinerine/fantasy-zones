@@ -8,7 +8,7 @@
 #include <shellapi.h>
 #include <strsafe.h>
 
-#include "../helper/events.hpp"
+#include "../gui/events.hpp"
 
 template <unsigned int TYPE_ID> class TrayIcon {
   public:

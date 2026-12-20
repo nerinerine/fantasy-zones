@@ -1,5 +1,5 @@
 #include "hook_manager.hpp"
-#include "../helper/events.hpp"
+#include "../gui/events.hpp"
 
 void submitWindowEvent(UserState &user_state) {
     bool is_active = ::IsWindowVisible(user_state.message_target);
