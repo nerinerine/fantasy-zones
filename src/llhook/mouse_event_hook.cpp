@@ -27,7 +27,7 @@ void MouseLLEventCallBack(ffi_cif *cif,
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
     // 真正的逻辑部分
-    if (nCode == HC_ACTION && wParam == WM_MOUSEWHEEL) {
+    if (nCode == HC_ACTION && wParam == WM_MOUSEWHEEL) [[unlikely]] {
         bool is_active = ::IsWindowVisible(user_state.message_target);
         if (is_active) [[unlikely]] {
             auto hook_info = std::bit_cast<MSLLHOOKSTRUCT *>(lParam);

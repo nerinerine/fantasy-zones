@@ -1,7 +1,7 @@
 add_rules("mode.debug", "mode.release")
 -- 此处指定clang包以避免spdlog注入add_cxxflags("/utf-8")
 add_requires("spdlog",{configs = {toolchains = "clang"}})
-add_requires("yyjson")
+add_requires("yyjson",{configs = {toolchains = "clang"}})
 add_requires("microsoft-gsl")
 add_requires("libffi")
 
