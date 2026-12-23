@@ -58,7 +58,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // loop.run的时候会自然的调用getMessage从而触发回调
     WinEventHook event_hook{ user_state };
     MouseEventHook mouse_hook{ user_state };
-    KeyboardEventHook keyboard_hook{ user_state };
+    AltEventHook keyboard_hook{ user_state };
     CtrlEventHook ctrl_hook{ user_state };
 
     EmptyWorkingSet(GetCurrentProcess());
