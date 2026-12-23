@@ -26,13 +26,13 @@ void keyboardLLEventCallBack(ffi_cif *cif,
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
 
     // 真正的逻辑部分
-    if (nCode == HC_ACTION) [[unlikely]] {
+    if (nCode == HC_ACTION) {
         const auto pKeyBoard = std::bit_cast<KBDLLHOOKSTRUCT *>(lParam);
         if (pKeyBoard->vkCode == VK_LMENU) [[unlikely]] {
             if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
                 user_state.is_altkey_pushing = true;
-            }
-            if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP) {
+            } else if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP)
+                [[unlikely]] {
                 user_state.is_altkey_pushing = false;
             }
             submitWindowEvent(user_state);

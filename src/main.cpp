@@ -52,12 +52,14 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     auto user_state = std::make_shared<UserState>(
         UserState{ .message_target = win.m_hWnd,
                    .is_window_moving = false,
-                   .is_altkey_pushing = false });
+                   .is_altkey_pushing = false,
+                   .is_ctrlkey_pushing = false });
     // 这里创建hook之后就可以放着不管了
     // loop.run的时候会自然的调用getMessage从而触发回调
     WinEventHook event_hook{ user_state };
     MouseEventHook mouse_hook{ user_state };
     KeyboardEventHook keyboard_hook{ user_state };
+    CtrlEventHook ctrl_hook{ user_state };
 
     EmptyWorkingSet(GetCurrentProcess());
 
