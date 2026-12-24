@@ -4,6 +4,8 @@
 #include <span>
 #include <gsl/util>
 
+#include "../gui/events.hpp"
+
 // 贴一个HOOKPROC的定义作为参考
 // typedef LRESULT (CALLBACK* HOOKPROC)(
 // int code,
@@ -16,8 +18,8 @@ void ctrlLLEventCallBack(ffi_cif *cif,
                          void *ret,
                          void **args,
                          void *user_data) {
-    // 取出ctrl_state引用
-    auto &ctrl_state = *static_cast<CtrlState *>(user_data);
+    // 取出user_state引用
+    auto &user_state = *static_cast<UserState *>(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, CtrlEventHook::ARG_SIZE };
@@ -29,12 +31,16 @@ void ctrlLLEventCallBack(ffi_cif *cif,
         const auto pKeyBoard = std::bit_cast<KBDLLHOOKSTRUCT *>(lParam);
         if (pKeyBoard->vkCode == VK_LCONTROL) [[unlikely]] {
             if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
-                ctrl_state.pushing = true;
-                spdlog::debug("ctrl pushed");
+                ::PostMessage(user_state.message_target,
+                              WM_MULTISELECT_ON,
+                              0,
+                              0);
             } else if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP)
                 [[unlikely]] {
-                ctrl_state.pushing = false;
-                spdlog::debug("ctrl relesed");
+                ::PostMessage(user_state.message_target,
+                              WM_MULTISELECT_OFF,
+                              0,
+                              0);
             }
         }
     }
@@ -44,8 +50,8 @@ void ctrlLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-CtrlEventHook::CtrlEventHook(std::shared_ptr<CtrlState> &ctrl_state)
-    : CtrlEventHookBase(ctrl_state),
+CtrlEventHook::CtrlEventHook(std::shared_ptr<UserState> &user_state)
+    : CtrlEventHookBase(user_state),
       m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
                                // NOLINTNEXTLINE:libffi保证了这确实是安全的
                                reinterpret_cast<HOOKPROC>(getCode()), // 回调

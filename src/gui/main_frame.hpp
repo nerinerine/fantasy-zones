@@ -60,11 +60,13 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
     MESSAGE_HANDLER_EX(WM_PREV_PROFILE,
                        [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids = {};
                            switchToPrevProfile();
                            return 0;
                        })
     MESSAGE_HANDLER_EX(WM_NEXT_PROFILE,
                        [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids = {};
                            switchToNextProfile();
                            return 0;
                        })
