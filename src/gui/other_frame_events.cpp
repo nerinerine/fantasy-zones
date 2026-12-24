@@ -34,11 +34,11 @@ void MainFrame::onTimer(UINT_PTR uTimerID) {
 
 void MainFrame::onShowWindow(BOOL show, int) {
     if (show) {
+        m_selected_grids = {};
         SetTimer(TIMER_ID, TICK_RATE);
         moveToMousePos();
     } else {
         KillTimer(TIMER_ID);
-        m_selected_grids = {};
         m_selected_grids_operator = multiSelectOff;
     }
 }

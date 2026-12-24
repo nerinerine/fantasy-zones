@@ -27,5 +27,6 @@ LRESULT MainFrame::onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam) {
         setPointWindowPos(rect);
         return std::nullopt;
     });
+
     return 0;
 }
