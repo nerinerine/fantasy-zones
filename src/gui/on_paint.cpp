@@ -32,25 +32,26 @@ void MainFrame::DoPaint(HDC hdc, RECT rect) {
                                mouse_pos.y + HIT_BOX_SIZE };
 
     auto hit_grids =
-        grids | stdv::filter([&mouse_hit_box, &win_area](const GridItem &i) {
-            return !(i.outerRect(win_area) & mouse_hit_box).IsRectEmpty();
-        });
+        stdv::zip(grids, stdv::iota(0)) |
+        stdv::filter([&mouse_hit_box, &win_area](const auto &i) {
+            return !(std::get<0>(i).outerRect(win_area) & mouse_hit_box)
+                        .IsRectEmpty();
+        }) |
+        stdv::transform([](const auto &i) { return std::get<1>(i); }) |
+        stdr::to<std::set<size_t>>();
 
-    auto hit_rects = hit_grids |
-                     stdv::transform([&win_area](const GridItem &item) {
-                         return item.outerRect(win_area);
+    if (m_ctrl_state->pushing) {
+        m_selected_grids.insert_range(hit_grids);
+    } else {
+        m_selected_grids = std::move(hit_grids);
+    }
+
+    auto hit_rects = m_selected_grids |
+                     stdv::transform([&win_area, &grids](const auto &item) {
+                         return grids.at(item).outerRect(win_area);
                      });
 
-    auto work_area = getWorkArea();
-
-    auto target_rects = hit_grids |
-                        stdv::transform([&work_area](const GridItem &item) {
-                            return item.outerRect(work_area);
-                        });
-
     auto display_rect = stdr::fold_left_first(hit_rects, std::bit_or<CRect>{});
-
-    m_target_area = stdr::fold_left_first(target_rects, std::bit_or<CRect>{});
 
     // 绘制背景
     stdr::for_each(grids, [&win_area, &hdc](const GridItem &i) {

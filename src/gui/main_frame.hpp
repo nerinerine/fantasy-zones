@@ -1,4 +1,5 @@
 #pragma once
+#include <set>
 #include <optional>
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
@@ -19,7 +20,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame(std::shared_ptr<CtrlState>& ctrl_state);
+    MainFrame(std::shared_ptr<CtrlState> &ctrl_state);
     MainFrame(const MainFrame &rhs) = delete;
     MainFrame(MainFrame &&rhs) = delete;
     MainFrame &operator=(const MainFrame &rhs) = delete;
@@ -35,6 +36,8 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
 
     // callback for CBufferedPaintImpl
     void DoPaint(HDC wParam, RECT rect);
+
+    // callback to set state
 
     // NOLINTBEGIN
 
@@ -68,7 +71,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
                        })
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
-    if (m_icon_guard) {
+    if (m_icon_guard) [[likely]] {
         CHAIN_MSG_MAP_MEMBER((*m_icon_guard))
     }
 
@@ -86,7 +89,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void switchToNextProfile();
     ProfileHandle m_profile;
     HilightRect m_hilight;
-    std::optional<CRect> m_target_area;
+    std::set<size_t> m_selected_grids;
     std::optional<TrayIcon<1>> m_tray_icon;
     std::optional<IconGuard> m_icon_guard;
     std::vector<std::wstring> m_profile_paths;

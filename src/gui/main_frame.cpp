@@ -7,7 +7,7 @@ MainFrame::MainFrame(std::shared_ptr<CtrlState> &ctrl_state)
       m_bMsgHandled(),
       m_profile(),
       m_hilight({}),
-      m_target_area(std::nullopt),
+      m_selected_grids(),
       m_tray_icon(),
       m_icon_guard(),
       m_profile_paths(getProfilesInDir(L"./profile")),
