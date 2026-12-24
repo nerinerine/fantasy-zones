@@ -40,11 +40,7 @@ void MainFrame::DoPaint(HDC hdc, RECT rect) {
         stdv::transform([](const auto &i) { return std::get<1>(i); }) |
         stdr::to<std::set<size_t>>();
 
-    if (m_ctrl_state->pushing) {
-        m_selected_grids.insert_range(hit_grids);
-    } else {
-        m_selected_grids = std::move(hit_grids);
-    }
+    m_selected_grids_operator(m_selected_grids, std::move(hit_grids));
 
     auto hit_rects = m_selected_grids |
                      stdv::transform([&win_area, &grids](const auto &item) {

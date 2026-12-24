@@ -9,7 +9,6 @@
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"
 #include "../tray/icon_guard.hpp"
-#include "../llhook/ctrl_state.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -20,7 +19,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame(std::shared_ptr<CtrlState> &ctrl_state);
+    MainFrame();
     MainFrame(const MainFrame &rhs) = delete;
     MainFrame(MainFrame &&rhs) = delete;
     MainFrame &operator=(const MainFrame &rhs) = delete;
@@ -33,7 +32,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void onShowWindow(BOOL show, int lParam);
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
     LRESULT onTrayIcon(UINT uMsg, WPARAM wParam, LPARAM lParam);
-
+    LRESULT onMultiSelect(UINT uMsg, WPARAM wParam, LPARAM lParam);
     // callback for CBufferedPaintImpl
     void DoPaint(HDC wParam, RECT rect);
 
@@ -69,6 +68,16 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
                            switchToNextProfile();
                            return 0;
                        })
+    MESSAGE_HANDLER_EX(WM_MULTISELECT_ON,
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids_operator = multiSelectOn;
+                           return 0;
+                       })
+    MESSAGE_HANDLER_EX(WM_MULTISELECT_OFF,
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids_operator = multiSelectOff;
+                           return 0;
+                       })
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
     if (m_icon_guard) [[likely]] {
@@ -87,6 +96,8 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void moveToMousePos();
     void switchToPrevProfile();
     void switchToNextProfile();
+    static void multiSelectOn(std::set<size_t> &, std::set<size_t> &&);
+    static void multiSelectOff(std::set<size_t> &, std::set<size_t> &&);
     ProfileHandle m_profile;
     HilightRect m_hilight;
     std::set<size_t> m_selected_grids;
@@ -94,5 +105,6 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     std::optional<IconGuard> m_icon_guard;
     std::vector<std::wstring> m_profile_paths;
     std::vector<std::wstring>::const_iterator m_profile_paths_iter;
-    std::shared_ptr<CtrlState> m_ctrl_state;
+    using GridsOp = void (*)(std::set<size_t> &, std::set<size_t> &&);
+    GridsOp m_selected_grids_operator{ multiSelectOff };
 };

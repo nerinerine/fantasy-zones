@@ -13,12 +13,12 @@ class HilightRect {
 
     HilightRect(const CRect &rect);
     HilightRect(const HilightRect &) = delete;
-    HilightRect(HilightRect &&);
+    HilightRect(HilightRect &&) noexcept;
     HilightRect &operator=(const HilightRect &) = delete;
-    HilightRect &operator=(HilightRect &&);
+    HilightRect &operator=(HilightRect &&) noexcept;
     ~HilightRect() = default;
 
-    HilightRect &operator=(const CRect&);
+    HilightRect &operator=(const CRect &);
 
     void draw(WTL::CDCHandle hdc);
 
