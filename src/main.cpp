@@ -45,7 +45,7 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     auto ctrl_state = std::make_shared<CtrlState>(
         CtrlState{ .pushing = false });
 
-    MainFrame win{};
+    MainFrame win{ ctrl_state };
     if (win.Create(nullptr, nullptr, nullptr, 0, WS_EX_TOPMOST) == nullptr)
         [[unlikely]] {
         spdlog::error("window create failed!");

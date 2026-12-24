@@ -8,6 +8,7 @@
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"
 #include "../tray/icon_guard.hpp"
+#include "../llhook/ctrl_state.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -18,7 +19,7 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     static constexpr UINT_PTR TIMER_ID = 1;
     static constexpr UINT TICK_RATE = 20;
 
-    MainFrame();
+    MainFrame(std::shared_ptr<CtrlState>& ctrl_state);
     MainFrame(const MainFrame &rhs) = delete;
     MainFrame(MainFrame &&rhs) = delete;
     MainFrame &operator=(const MainFrame &rhs) = delete;
@@ -90,4 +91,5 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     std::optional<IconGuard> m_icon_guard;
     std::vector<std::wstring> m_profile_paths;
     std::vector<std::wstring>::const_iterator m_profile_paths_iter;
+    std::shared_ptr<CtrlState> m_ctrl_state;
 };
