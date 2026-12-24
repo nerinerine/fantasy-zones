@@ -16,8 +16,8 @@ void ctrlLLEventCallBack(ffi_cif *cif,
                          void *ret,
                          void **args,
                          void *user_data) {
-    // 取出user_state引用
-    auto &user_state = *static_cast<UserState *>(user_data);
+    // 取出ctrl_state引用
+    auto &ctrl_state = *static_cast<CtrlState *>(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, CtrlEventHook::ARG_SIZE };
@@ -25,16 +25,15 @@ void ctrlLLEventCallBack(ffi_cif *cif,
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
 
-    // 模板部分：只判断是否为 Ctrl 键的按下/松开
     if (nCode == HC_ACTION) {
         const auto pKeyBoard = std::bit_cast<KBDLLHOOKSTRUCT *>(lParam);
         if (pKeyBoard->vkCode == VK_LCONTROL) [[unlikely]] {
             if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
-                user_state.is_ctrlkey_pushing = true;
+                ctrl_state.pushing = true;
                 spdlog::debug("ctrl pushed");
             } else if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP)
                 [[unlikely]] {
-                user_state.is_ctrlkey_pushing = false;
+                ctrl_state.pushing = false;
                 spdlog::debug("ctrl relesed");
             }
         }
@@ -45,8 +44,8 @@ void ctrlLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-CtrlEventHook::CtrlEventHook(std::shared_ptr<UserState> &user_state)
-    : CtrlEventHookBase(user_state),
+CtrlEventHook::CtrlEventHook(std::shared_ptr<CtrlState> &ctrl_state)
+    : CtrlEventHookBase(ctrl_state),
       m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
                                // NOLINTNEXTLINE:libffi保证了这确实是安全的
                                reinterpret_cast<HOOKPROC>(getCode()), // 回调

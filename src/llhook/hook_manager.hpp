@@ -6,13 +6,13 @@
 #include <atltypes.h>
 
 #include "ffi_closure_base.hpp"
+#include "ctrl_state.hpp"
 #include "../helper/unique_deleter.hpp"
 
 struct UserState {
     HWND message_target;
     bool is_window_moving;
     bool is_altkey_pushing;
-    bool is_ctrlkey_pushing;
 };
 
 void submitWindowEvent(UserState &user_state);
@@ -46,10 +46,10 @@ class AltEventHook final : public AltEventHookBase {
 
 class CtrlEventHook;
 // NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using CtrlEventHookBase = FfiClosureBase<CtrlEventHook, UserState, 3>;
+using CtrlEventHookBase = FfiClosureBase<CtrlEventHook, CtrlState, 3>;
 class CtrlEventHook final : public CtrlEventHookBase {
   public:
-    CtrlEventHook(std::shared_ptr<UserState> &user_state);
+    CtrlEventHook(std::shared_ptr<CtrlState> &ctrl_state);
     CtrlEventHook(const CtrlEventHook &) = delete;
     CtrlEventHook(CtrlEventHook &&) noexcept;
     CtrlEventHook &operator=(const CtrlEventHook &) = delete;
