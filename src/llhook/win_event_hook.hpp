@@ -7,23 +7,30 @@
 #include "hook_handle.hpp"
 #include "user_state.hpp"
 
-class WinEventHook;
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using WinEventHookBase = FfiClosureBase<WinEventHook, UserState, 7>;
-class WinEventHook final : public WinEventHookBase {
+class WinEventClosure final
+    : public FfiClosureBase<WinEventClosure, UserState, 7> {
+    using Base = FfiClosureBase<WinEventClosure, UserState, 7>;
+
   public:
-    WinEventHook(std::shared_ptr<UserState> &user_state);
-    WinEventHook(const WinEventHook &) = delete;
-    WinEventHook(WinEventHook &&) noexcept;
-    WinEventHook &operator=(const WinEventHook &) = delete;
-    WinEventHook &operator=(WinEventHook &&) noexcept;
-    ~WinEventHook() = default;
+    using Base::Base;
+    using Base::getCode;
+
+    WinEventClosure(const WinEventClosure &) = delete;
+    WinEventClosure &operator=(const WinEventClosure &) = delete;
+    WinEventClosure(WinEventClosure &&) noexcept = default;
+    WinEventClosure &operator=(WinEventClosure &&) = delete;
+    ~WinEventClosure() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
     static ffi_type *getReturnType();
     static FfiCallBack getCallBack();
-
-  private:
-    UniqueHWINEVENTHOOK m_hook;
 };
+
+struct WinEventHook {
+    WinEventClosure closure;
+    UniqueHWINEVENTHOOK hook;
+};
+
+[[nodiscard]] WinEventHook
+createWinEventHook(std::shared_ptr<UserState> user_state);

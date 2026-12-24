@@ -5,23 +5,28 @@
 #include "ffi_closure_base.hpp"
 #include "hook_handle.hpp"
 
-class CtrlEventHook;
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using CtrlEventHookBase = FfiClosureBase<CtrlEventHook, HWND, 3>;
-class CtrlEventHook final : public CtrlEventHookBase {
+class CtrlClosure final : public FfiClosureBase<CtrlClosure, HWND, 3> {
+    using Base = FfiClosureBase<CtrlClosure, HWND, 3>;
+
   public:
-    CtrlEventHook(HWND &message_target);
-    CtrlEventHook(const CtrlEventHook &) = delete;
-    CtrlEventHook(CtrlEventHook &&) noexcept;
-    CtrlEventHook &operator=(const CtrlEventHook &) = delete;
-    CtrlEventHook &operator=(CtrlEventHook &&) noexcept;
-    ~CtrlEventHook() = default;
+    using Base::Base;
+    using Base::getCode;
+
+    CtrlClosure(const CtrlClosure &) = delete;
+    CtrlClosure &operator=(const CtrlClosure &) = delete;
+    CtrlClosure(CtrlClosure &&) noexcept = default;
+    CtrlClosure &operator=(CtrlClosure &&) = delete;
+    ~CtrlClosure() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
     static ffi_type *getReturnType();
     static FfiCallBack getCallBack();
-
-  private:
-    UniqueHHOOK m_hook;
 };
+
+struct CtrlEventHook {
+    CtrlClosure closure;
+    UniqueHHOOK hook;
+};
+
+[[nodiscard]] CtrlEventHook createCtrlEventHook(HWND message_target);

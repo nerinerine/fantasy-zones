@@ -5,22 +5,28 @@
 #include "ffi_closure_base.hpp"
 #include "hook_handle.hpp"
 
-class MouseEventHook;
-using MouseEventHookBase = FfiClosureBase<MouseEventHook, HWND, 3>;
-class MouseEventHook : public MouseEventHookBase {
+class MouseClosure final : public FfiClosureBase<MouseClosure, HWND, 3> {
+    using Base = FfiClosureBase<MouseClosure, HWND, 3>;
+
   public:
-    MouseEventHook(HWND message_target);
-    MouseEventHook(const MouseEventHook &) = delete;
-    MouseEventHook(MouseEventHook &&) noexcept;
-    MouseEventHook &operator=(const MouseEventHook &) = delete;
-    MouseEventHook &operator=(MouseEventHook &&) noexcept;
-    ~MouseEventHook() = default;
+    using Base::Base;
+    using Base::getCode;
+
+    MouseClosure(const MouseClosure &) = delete;
+    MouseClosure &operator=(const MouseClosure &) = delete;
+    MouseClosure(MouseClosure &&) noexcept = default;
+    MouseClosure &operator=(MouseClosure &&) = delete;
+    ~MouseClosure() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
     static ffi_type *getReturnType();
     static FfiCallBack getCallBack();
-
-  private:
-    UniqueHHOOK m_hook;
 };
+
+struct MouseEventHook {
+    MouseClosure closure;
+    UniqueHHOOK hook;
+};
+
+[[nodiscard]] MouseEventHook createMouseEventHook(HWND message_target);

@@ -19,10 +19,10 @@ void MouseLLEventCallBack(ffi_cif *cif,
                           void **args,
                           void *user_data) {
     // 取出user_state引用
-    auto &message_target = MouseEventHook::parseUserData(user_data);
+    auto &message_target = MouseClosure::parseUserData(user_data);
 
     // 取出入参
-    std::span<void *> arg_ptr_view{ args, MouseEventHook::ARG_SIZE };
+    std::span<void *> arg_ptr_view{ args, MouseClosure::ARG_SIZE };
     auto nCode = *static_cast<int *>(gsl::at(arg_ptr_view, 0));
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
@@ -46,49 +46,36 @@ void MouseLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-MouseEventHook::MouseEventHook(HWND message_target)
-    : MouseEventHookBase(std::make_shared<HWND>(message_target)),
-      m_hook(SetWindowsHookExW(WH_MOUSE_LL, //hook 目标
-                               // NOLINTNEXTLINE:libffi保证了这确实是安全的
-                               reinterpret_cast<HOOKPROC>(getCode()), // 回调
-                               nullptr, //意义不明的参数
-                               0        //0表示全局hook
-                               ),
-             {}) {
-    if (!m_hook) [[unlikely]] {
+MouseEventHook createMouseEventHook(HWND message_target) {
+    MouseClosure closure{ std::make_shared<HWND>(message_target) };
+    UniqueHHOOK hook{ SetWindowsHookExW(WH_MOUSE_LL, //hook 目标
+                                        // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                                        reinterpret_cast<HOOKPROC>(closure.getCode()),
+                                        nullptr, //意义不明的参数
+                                        0        //0表示全局hook
+                                        ),
+                      {} };
+
+    if (!hook) [[unlikely]] {
         spdlog::error("MouseEventHook set hook error: {}", GetLastError());
-        return;
-    }
-}
-
-MouseEventHook::MouseEventHook(MouseEventHook &&rhs) noexcept
-    : MouseEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
-}
-
-MouseEventHook &MouseEventHook::operator=(MouseEventHook &&rhs) noexcept {
-    if (this == &rhs) {
-        return *this;
     }
 
-    MouseEventHookBase::operator=(std::move(rhs));
-    m_hook = std::move(rhs.m_hook);
-    return *this;
+    return { std::move(closure), std::move(hook) };
 }
 
 // FfiClosureBase used
 
-std::array<ffi_type *, MouseEventHook::ARG_SIZE> &MouseEventHook::
-    getArgTypes() {
+std::array<ffi_type *, MouseClosure::ARG_SIZE> &MouseClosure::getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = { &ffi_type_sint,
                                                     &ffi_type_pointer,
                                                     &ffi_type_pointer };
     return val;
 }
 
-ffi_type *MouseEventHook::getReturnType() {
+ffi_type *MouseClosure::getReturnType() {
     return &ffi_type_pointer;
 }
 
-FfiCallBack MouseEventHook::getCallBack() {
+FfiCallBack MouseClosure::getCallBack() {
     return MouseLLEventCallBack;
 }

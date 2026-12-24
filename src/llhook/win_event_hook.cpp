@@ -19,9 +19,9 @@ namespace {
 // 给libffi用来动态生成代码的函数“模板”
 void winEventCallBack(ffi_cif *cif, void *ret, void **args, void *user_data) {
     // 取出user_state引用
-    auto &user_state = WinEventHook::parseUserData(user_data);
+    auto &user_state = WinEventClosure::parseUserData(user_data);
 
-    std::span<void *> arg_ptr_view{ args, WinEventHook::ARG_SIZE };
+    std::span<void *> arg_ptr_view{ args, WinEventClosure::ARG_SIZE };
     auto event = *static_cast<DWORD *>(gsl::at(arg_ptr_view, 1));
 
     if (event == EVENT_SYSTEM_MOVESIZESTART) {
@@ -34,40 +34,31 @@ void winEventCallBack(ffi_cif *cif, void *ret, void **args, void *user_data) {
 }
 } // namespace
 
-WinEventHook::WinEventHook(std::shared_ptr<UserState> &user_state)
-    : WinEventHookBase(user_state),
-      m_hook(SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART,
-                             EVENT_SYSTEM_MOVESIZEEND,
-                             nullptr,
-                             // NOLINTNEXTLINE:libffi保证了这确实是安全的
-                             reinterpret_cast<WINEVENTPROC>(getCode()),
-                             0,
-                             0,
-                             WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS),
-             {}) {
-    if (!m_hook) [[unlikely]] {
+WinEventHook createWinEventHook(std::shared_ptr<UserState> user_state) {
+    WinEventClosure closure{ std::move(user_state) };
+    UniqueHWINEVENTHOOK hook{
+        SetWinEventHook(EVENT_SYSTEM_MOVESIZESTART,
+                        EVENT_SYSTEM_MOVESIZEEND,
+                        nullptr,
+                        // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                        reinterpret_cast<WINEVENTPROC>(closure.getCode()),
+                        0,
+                        0,
+                        WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS),
+        {}
+    };
+
+    if (!hook) [[unlikely]] {
         spdlog::error("WinEventHook set hook error: {}", GetLastError());
-        return;
-    }
-}
-
-WinEventHook::WinEventHook(WinEventHook &&rhs) noexcept
-    : WinEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
-}
-
-WinEventHook &WinEventHook::operator=(WinEventHook &&rhs) noexcept {
-    if (this == &rhs) {
-        return *this;
     }
 
-    WinEventHookBase::operator=(std::move(rhs));
-    m_hook = std::move(rhs.m_hook);
-    return *this;
+    return { std::move(closure), std::move(hook) };
 }
 
 // FfiClosureBase used
 
-std::array<ffi_type *, WinEventHook::ARG_SIZE> &WinEventHook::getArgTypes() {
+std::array<ffi_type *, WinEventClosure::ARG_SIZE> &
+WinEventClosure::getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = {
         &ffi_type_pointer, &ffi_type_ulong, &ffi_type_pointer, &ffi_type_slong,
         &ffi_type_slong,   &ffi_type_ulong, &ffi_type_ulong
@@ -76,10 +67,10 @@ std::array<ffi_type *, WinEventHook::ARG_SIZE> &WinEventHook::getArgTypes() {
     return val;
 }
 
-ffi_type *WinEventHook::getReturnType() {
+ffi_type *WinEventClosure::getReturnType() {
     return &ffi_type_void;
 }
 
-FfiCallBack WinEventHook::getCallBack() {
+FfiCallBack WinEventClosure::getCallBack() {
     return winEventCallBack;
 }

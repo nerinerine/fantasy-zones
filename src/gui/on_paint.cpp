@@ -56,7 +56,7 @@ void MainFrame::DoPaint(HDC hdc, RECT rect) {
 
     // 绘制高亮
     display_rect.and_then(
-        [this, &hdc](const CRect &merged_grid) -> std::optional<CRect> {
+        [this, &hdc](const auto &merged_grid) -> std::optional<CRect> {
             m_hilight = merged_grid;
             m_hilight.draw(hdc);
             return std::nullopt;

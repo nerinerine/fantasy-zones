@@ -37,8 +37,8 @@ void MainFrame::onShowWindow(BOOL show, int) {
         m_selected_grids = {};
         m_selected_grids_operator = multiSelectOff;
         SetTimer(TIMER_ID, TICK_RATE);
-        m_ctrl_hook.emplace(CtrlEventHook{ m_hWnd });
-        m_mouse_hook.emplace(MouseEventHook{ m_hWnd });
+        m_ctrl_hook.emplace(createCtrlEventHook(m_hWnd));
+        m_mouse_hook.emplace(createMouseEventHook(m_hWnd));
         moveToMousePos();
     } else {
         KillTimer(TIMER_ID);

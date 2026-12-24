@@ -7,23 +7,30 @@
 #include "hook_handle.hpp"
 #include "user_state.hpp"
 
-class AltEventHook;
-// NOLINTNEXTLINE(cppcoreguidelines-avoid-magic-numbers)
-using AltEventHookBase = FfiClosureBase<AltEventHook, UserState, 3>;
-class AltEventHook final : public AltEventHookBase {
+class AltClosure final
+    : public FfiClosureBase<AltClosure, UserState, 3> {
+    using Base = FfiClosureBase<AltClosure, UserState, 3>;
+
   public:
-    AltEventHook(std::shared_ptr<UserState> &user_state);
-    AltEventHook(const AltEventHook &) = delete;
-    AltEventHook(AltEventHook &&) noexcept;
-    AltEventHook &operator=(const AltEventHook &) = delete;
-    AltEventHook &operator=(AltEventHook &&) noexcept;
-    ~AltEventHook() = default;
+    using Base::Base;
+    using Base::getCode;
+
+    AltClosure(const AltClosure &) = delete;
+    AltClosure &operator=(const AltClosure &) = delete;
+    AltClosure(AltClosure &&) noexcept = default;
+    AltClosure &operator=(AltClosure &&) = delete;
+    ~AltClosure() = default;
 
     // FfiClosureBase used
     static std::array<ffi_type *, ARG_SIZE> &getArgTypes();
     static ffi_type *getReturnType();
     static FfiCallBack getCallBack();
-
-  private:
-    UniqueHHOOK m_hook;
 };
+
+struct AltEventHook {
+    AltClosure closure;
+    UniqueHHOOK hook;
+};
+
+[[nodiscard]] AltEventHook
+createAltEventHook(std::shared_ptr<UserState> user_state);
