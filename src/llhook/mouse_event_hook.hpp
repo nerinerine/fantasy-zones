@@ -29,4 +29,5 @@ struct MouseEventHook {
     UniqueHHOOK hook;
 };
 
+void installMouseEventHook(MouseEventHook &event_hook);
 [[nodiscard]] MouseEventHook createMouseEventHook(HWND message_target);

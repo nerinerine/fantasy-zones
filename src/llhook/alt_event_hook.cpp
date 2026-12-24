@@ -47,19 +47,21 @@ void keyboardLLEventCallBack(ffi_cif *cif,
 
 AltEventHook createAltEventHook(std::shared_ptr<UserState> user_state) {
     AltClosure closure{ std::move(user_state) };
-    UniqueHHOOK hook{ SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
-                                        // NOLINTNEXTLINE:libffi保证了这确实是安全的
-                                        reinterpret_cast<HOOKPROC>(closure.getCode()),
-                                        nullptr, //意义不明的参数
-                                        0        //0表示全局hook
-                                        ),
-                      {} };
+    UniqueHHOOK hook{
+        SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
+                          // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                          reinterpret_cast<HOOKPROC>(closure.getCode()),
+                          nullptr, //意义不明的参数
+                          0        //0表示全局hook
+                          ),
+        {}
+    };
 
     if (!hook) [[unlikely]] {
         spdlog::error("AltEventHook set hook error: {}", GetLastError());
     }
 
-    return { std::move(closure), std::move(hook) };
+    return { .closure = std::move(closure), .hook = std::move(hook) };
 }
 
 // FfiClosureBase used

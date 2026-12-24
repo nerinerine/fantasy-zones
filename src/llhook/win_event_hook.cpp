@@ -52,13 +52,13 @@ WinEventHook createWinEventHook(std::shared_ptr<UserState> user_state) {
         spdlog::error("WinEventHook set hook error: {}", GetLastError());
     }
 
-    return { std::move(closure), std::move(hook) };
+    return { .closure = std::move(closure), .hook = std::move(hook) };
 }
 
 // FfiClosureBase used
 
-std::array<ffi_type *, WinEventClosure::ARG_SIZE> &
-WinEventClosure::getArgTypes() {
+std::array<ffi_type *, WinEventClosure::ARG_SIZE> &WinEventClosure::
+    getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = {
         &ffi_type_pointer, &ffi_type_ulong, &ffi_type_pointer, &ffi_type_slong,
         &ffi_type_slong,   &ffi_type_ulong, &ffi_type_ulong

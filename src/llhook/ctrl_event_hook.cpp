@@ -44,21 +44,33 @@ void ctrlLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-CtrlEventHook createCtrlEventHook(HWND message_target) {
-    CtrlClosure closure{ std::make_shared<HWND>(message_target) };
-    UniqueHHOOK hook{ SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
-                                        // NOLINTNEXTLINE:libffi保证了这确实是安全的
-                                        reinterpret_cast<HOOKPROC>(closure.getCode()),
-                                        nullptr, //意义不明的参数
-                                        0        //0表示全局hook
-                                        ),
-                      {} };
+void installCtrlEventHook(CtrlEventHook &event_hook) {
+    event_hook.hook.reset();
+
+    UniqueHHOOK hook{
+        SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
+                          // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                          reinterpret_cast<HOOKPROC>(
+                              event_hook.closure.getCode()),
+                          nullptr, //意义不明的参数
+                          0        //0表示全局hook
+                          ),
+        {}
+    };
 
     if (!hook) [[unlikely]] {
         spdlog::error("CtrlEventHook set hook error: {}", GetLastError());
+        return;
     }
+    event_hook.hook = std::move(hook);
+}
 
-    return { std::move(closure), std::move(hook) };
+CtrlEventHook createCtrlEventHook(HWND message_target) {
+    CtrlEventHook event_hook{
+        .closure = { std::make_shared<HWND>(message_target) }, .hook = {}
+    };
+    installCtrlEventHook(event_hook);
+    return event_hook;
 }
 
 // FfiClosureBase used

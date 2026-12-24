@@ -29,4 +29,5 @@ struct CtrlEventHook {
     UniqueHHOOK hook;
 };
 
+void installCtrlEventHook(CtrlEventHook &event_hook);
 [[nodiscard]] CtrlEventHook createCtrlEventHook(HWND message_target);
