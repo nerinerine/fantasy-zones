@@ -1,4 +1,4 @@
-#include "hook_manager.hpp"
+#include "submit_window_event.hpp"
 #include "../gui/events.hpp"
 
 void submitWindowEvent(UserState &user_state) {

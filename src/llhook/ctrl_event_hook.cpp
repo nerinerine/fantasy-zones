@@ -1,4 +1,4 @@
-#include "hook_manager.hpp"
+#include "ctrl_event_hook.hpp"
 
 #include <spdlog/spdlog.h>
 #include <span>
@@ -19,10 +19,10 @@ void ctrlLLEventCallBack(ffi_cif *cif,
                          void **args,
                          void *user_data) {
     // 取出user_state引用
-    auto &user_state = *static_cast<UserState *>(user_data);
+    auto &message_target = CtrlClosure::parseUserData(user_data);
 
     // 取出入参
-    std::span<void *> arg_ptr_view{ args, CtrlEventHook::ARG_SIZE };
+    std::span<void *> arg_ptr_view{ args, CtrlClosure::ARG_SIZE };
     auto nCode = *static_cast<int *>(gsl::at(arg_ptr_view, 0));
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
@@ -31,16 +31,10 @@ void ctrlLLEventCallBack(ffi_cif *cif,
         const auto pKeyBoard = std::bit_cast<KBDLLHOOKSTRUCT *>(lParam);
         if (pKeyBoard->vkCode == VK_LCONTROL) [[unlikely]] {
             if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
-                ::PostMessage(user_state.message_target,
-                              WM_MULTISELECT_ON,
-                              0,
-                              0);
+                ::PostMessage(message_target, WM_MULTISELECT_ON, 0, 0);
             } else if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP)
                 [[unlikely]] {
-                ::PostMessage(user_state.message_target,
-                              WM_MULTISELECT_OFF,
-                              0,
-                              0);
+                ::PostMessage(message_target, WM_MULTISELECT_OFF, 0, 0);
             }
         }
     }
@@ -50,48 +44,48 @@ void ctrlLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-CtrlEventHook::CtrlEventHook(std::shared_ptr<UserState> &user_state)
-    : CtrlEventHookBase(user_state),
-      m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
-                               // NOLINTNEXTLINE:libffi保证了这确实是安全的
-                               reinterpret_cast<HOOKPROC>(getCode()), // 回调
-                               nullptr, //意义不明的参数
-                               0        //0表示全局hook
-                               ),
-             {}) {
-    if (!m_hook) [[unlikely]] {
+void installCtrlEventHook(CtrlEventHook &event_hook) {
+    event_hook.hook.reset();
+
+    UniqueHHOOK hook{
+        SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
+                          // NOLINTNEXTLINE:libffi保证了这确实是安全的
+                          reinterpret_cast<HOOKPROC>(
+                              event_hook.closure.getCode()),
+                          nullptr, //意义不明的参数
+                          0        //0表示全局hook
+                          ),
+        {}
+    };
+
+    if (!hook) [[unlikely]] {
         spdlog::error("CtrlEventHook set hook error: {}", GetLastError());
         return;
     }
+    event_hook.hook = std::move(hook);
 }
 
-CtrlEventHook::CtrlEventHook(CtrlEventHook &&rhs) noexcept
-    : CtrlEventHookBase(std::move(rhs)), m_hook(std::move(rhs.m_hook)) {
-}
-
-CtrlEventHook &CtrlEventHook::operator=(CtrlEventHook &&rhs) noexcept {
-    if (this == &rhs) {
-        return *this;
-    }
-
-    CtrlEventHookBase::operator=(std::move(rhs));
-    m_hook = std::move(rhs.m_hook);
-    return *this;
+CtrlEventHook createCtrlEventHook(HWND message_target) {
+    CtrlEventHook event_hook{
+        .closure = { std::make_shared<HWND>(message_target) }, .hook = {}
+    };
+    installCtrlEventHook(event_hook);
+    return event_hook;
 }
 
 // FfiClosureBase used
 
-std::array<ffi_type *, CtrlEventHook::ARG_SIZE> &CtrlEventHook::getArgTypes() {
+std::array<ffi_type *, CtrlClosure::ARG_SIZE> &CtrlClosure::getArgTypes() {
     static std::array<ffi_type *, ARG_SIZE> val = { &ffi_type_sint,
                                                     &ffi_type_pointer,
                                                     &ffi_type_pointer };
     return val;
 }
 
-ffi_type *CtrlEventHook::getReturnType() {
+ffi_type *CtrlClosure::getReturnType() {
     return &ffi_type_pointer;
 }
 
-FfiCallBack CtrlEventHook::getCallBack() {
+FfiCallBack CtrlClosure::getCallBack() {
     return ctrlLLEventCallBack;
 }

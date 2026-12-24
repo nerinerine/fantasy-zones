@@ -97,6 +97,10 @@ class FfiClosureBase {
     FfiClosureBase(const FfiClosureBase &) = delete;
     FfiClosureBase &operator=(const FfiClosureBase &) = delete;
 
+    static TUserData &parseUserData(void *ptr) {
+        return *static_cast<TUserData *>(ptr);
+    }
+
   protected:
     [[nodiscard]] void *getCode() {
         return m_code;

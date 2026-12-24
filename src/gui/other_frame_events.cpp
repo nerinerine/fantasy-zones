@@ -13,6 +13,10 @@ LRESULT MainFrame::onCreate(LPCREATESTRUCT lpcs) {
                      TIPS });
     m_tray_icon->add();
     m_icon_guard.emplace(IconGuard{ &(m_tray_icon->data()) });
+    m_ctrl_hook.emplace(CtrlEventHook{
+        .closure = { std::make_shared<HWND>(m_hWnd) }, .hook = {} });
+    m_mouse_hook.emplace(MouseEventHook{
+        .closure = { std::make_shared<HWND>(m_hWnd) }, .hook = {} });
     SetMsgHandled(false);
     return 0;
 }
@@ -35,11 +39,15 @@ void MainFrame::onTimer(UINT_PTR uTimerID) {
 void MainFrame::onShowWindow(BOOL show, int) {
     if (show) {
         m_selected_grids = {};
+        m_selected_grids_operator = multiSelectOff;
         SetTimer(TIMER_ID, TICK_RATE);
+        installCtrlEventHook(*m_ctrl_hook);
+        installMouseEventHook(*m_mouse_hook);
         moveToMousePos();
     } else {
         KillTimer(TIMER_ID);
-        m_selected_grids_operator = multiSelectOff;
+        m_ctrl_hook->hook.reset();
+        m_mouse_hook->hook.reset();
     }
 }
 
