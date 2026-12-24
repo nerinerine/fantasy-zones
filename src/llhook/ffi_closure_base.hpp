@@ -98,7 +98,7 @@ class FfiClosureBase {
     FfiClosureBase &operator=(const FfiClosureBase &) = delete;
 
     static TUserData &parseUserData(void *ptr) {
-        return *static_cast<HWND *>(ptr);
+        return *static_cast<TUserData *>(ptr);
     }
 
   protected:

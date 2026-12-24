@@ -10,7 +10,7 @@ class CtrlEventHook;
 using CtrlEventHookBase = FfiClosureBase<CtrlEventHook, HWND, 3>;
 class CtrlEventHook final : public CtrlEventHookBase {
   public:
-    CtrlEventHook(HWND &user_state);
+    CtrlEventHook(HWND &message_target);
     CtrlEventHook(const CtrlEventHook &) = delete;
     CtrlEventHook(CtrlEventHook &&) noexcept;
     CtrlEventHook &operator=(const CtrlEventHook &) = delete;

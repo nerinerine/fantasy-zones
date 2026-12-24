@@ -9,6 +9,8 @@
 #include "../grid/hilight_rect.hpp"
 #include "../tray/tray_icon.hpp"
 #include "../tray/icon_guard.hpp"
+#include "../llhook/ctrl_event_hook.hpp"
+#include "../llhook/mouse_event_hook.hpp"
 
 template <typename T>
 using BorderLessWindow = CWindowImpl<T, CWindow, CWinTraits<WS_POPUP>>;
@@ -113,4 +115,6 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     using GridsOp = void (*)(std::set<size_t> &, std::set<size_t> &&);
     GridsOp m_selected_grids_operator{ multiSelectOff };
 
+    std::optional<CtrlEventHook> m_ctrl_hook;
+    std::optional<MouseEventHook> m_mouse_hook;
 };

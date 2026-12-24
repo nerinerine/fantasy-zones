@@ -35,11 +35,15 @@ void MainFrame::onTimer(UINT_PTR uTimerID) {
 void MainFrame::onShowWindow(BOOL show, int) {
     if (show) {
         m_selected_grids = {};
+        m_selected_grids_operator = multiSelectOff;
         SetTimer(TIMER_ID, TICK_RATE);
+        m_ctrl_hook.emplace(CtrlEventHook{ m_hWnd });
+        m_mouse_hook.emplace(MouseEventHook{ m_hWnd });
         moveToMousePos();
     } else {
         KillTimer(TIMER_ID);
-        m_selected_grids_operator = multiSelectOff;
+        m_ctrl_hook.reset();
+        m_mouse_hook.reset();
     }
 }
 

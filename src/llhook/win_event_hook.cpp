@@ -19,7 +19,7 @@ namespace {
 // 给libffi用来动态生成代码的函数“模板”
 void winEventCallBack(ffi_cif *cif, void *ret, void **args, void *user_data) {
     // 取出user_state引用
-    auto &user_state = WinEventHookBase::parseUserData(user_data);
+    auto &user_state = WinEventHook::parseUserData(user_data);
 
     std::span<void *> arg_ptr_view{ args, WinEventHook::ARG_SIZE };
     auto event = *static_cast<DWORD *>(gsl::at(arg_ptr_view, 1));

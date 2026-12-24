@@ -19,7 +19,7 @@ void ctrlLLEventCallBack(ffi_cif *cif,
                          void **args,
                          void *user_data) {
     // 取出user_state引用
-    auto &message_target = CtrlEventHookBase::parseUserData(user_data);
+    auto &message_target = CtrlEventHook::parseUserData(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, CtrlEventHook::ARG_SIZE };

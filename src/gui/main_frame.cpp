@@ -11,7 +11,9 @@ MainFrame::MainFrame()
       m_profile(),
       m_profile_paths(getProfilesInDir(L"./profile")),
       m_profile_paths_iter(),
-      m_selected_grids() {
+      m_selected_grids(),
+      m_mouse_hook(),
+      m_ctrl_hook() {
     if (m_profile_paths.empty()) {
         auto default_profile_path = createDefaultProfile();
         if (default_profile_path.empty()) [[unlikely]] {

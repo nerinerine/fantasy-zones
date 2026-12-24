@@ -6,10 +6,8 @@
 #include <Psapi.h>
 
 #include "gui/main_frame.hpp"
-#include "llhook/alt_event_hook.hpp"
-#include "llhook/ctrl_event_hook.hpp"
-#include "llhook/mouse_event_hook.hpp"
 #include "llhook/user_state.hpp"
+#include "llhook/alt_event_hook.hpp"
 #include "llhook/win_event_hook.hpp"
 
 #include "helper/defer/import.hpp"
@@ -61,8 +59,6 @@ int WINAPI _tWinMain(HINSTANCE hInst,
     // loop.run的时候会自然的调用getMessage从而触发回调
     WinEventHook event_hook{ user_state };
     AltEventHook keyboard_hook{ user_state };
-    MouseEventHook mouse_hook{ user_state };
-    CtrlEventHook ctrl_hook{ user_state };
 
     // 跑分王什么的...忘了吧
     // EmptyWorkingSet(GetCurrentProcess());
