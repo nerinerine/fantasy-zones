@@ -5,13 +5,13 @@
 MainFrame::MainFrame()
     : BorderLessWindow<MainFrame>(),
       m_bMsgHandled(),
-      m_profile(),
       m_hilight({}),
-      m_selected_grids(),
       m_tray_icon(),
       m_icon_guard(),
+      m_profile(),
       m_profile_paths(getProfilesInDir(L"./profile")),
-      m_profile_paths_iter() {
+      m_profile_paths_iter(),
+      m_selected_grids() {
     if (m_profile_paths.empty()) {
         auto default_profile_path = createDefaultProfile();
         if (default_profile_path.empty()) [[unlikely]] {

@@ -1,4 +1,5 @@
-#include "hook_manager.hpp"
+#include "win_event_hook.hpp"
+#include "submit_window_event.hpp"
 
 #include <spdlog/spdlog.h>
 #include <span>

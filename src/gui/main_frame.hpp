@@ -100,13 +100,17 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void switchToNextProfile();
     static void multiSelectOn(std::set<size_t> &, std::set<size_t> &&);
     static void multiSelectOff(std::set<size_t> &, std::set<size_t> &&);
-    ProfileHandle m_profile;
     HilightRect m_hilight;
-    std::set<size_t> m_selected_grids;
+
     std::optional<TrayIcon<1>> m_tray_icon;
     std::optional<IconGuard> m_icon_guard;
+
+    ProfileHandle m_profile;
     std::vector<std::wstring> m_profile_paths;
     std::vector<std::wstring>::const_iterator m_profile_paths_iter;
+
+    std::set<size_t> m_selected_grids;
     using GridsOp = void (*)(std::set<size_t> &, std::set<size_t> &&);
     GridsOp m_selected_grids_operator{ multiSelectOff };
+
 };
