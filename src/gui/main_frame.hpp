@@ -1,4 +1,5 @@
 #pragma once
+#include <set>
 #include <optional>
 #include "../helper/stdafx.hpp"
 #include <atlwinx.h>
@@ -31,9 +32,11 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void onShowWindow(BOOL show, int lParam);
     LRESULT onSubmit(UINT uMsg, WPARAM wParam, LPARAM lParam);
     LRESULT onTrayIcon(UINT uMsg, WPARAM wParam, LPARAM lParam);
-
+    LRESULT onMultiSelect(UINT uMsg, WPARAM wParam, LPARAM lParam);
     // callback for CBufferedPaintImpl
     void DoPaint(HDC wParam, RECT rect);
+
+    // callback to set state
 
     // NOLINTBEGIN
 
@@ -57,17 +60,29 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     MESSAGE_HANDLER_EX(WM_SUBMIT, onSubmit)
     MESSAGE_HANDLER_EX(WM_PREV_PROFILE,
                        [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids = {};
                            switchToPrevProfile();
                            return 0;
                        })
     MESSAGE_HANDLER_EX(WM_NEXT_PROFILE,
                        [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids = {};
                            switchToNextProfile();
+                           return 0;
+                       })
+    MESSAGE_HANDLER_EX(WM_MULTISELECT_ON,
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids_operator = multiSelectOn;
+                           return 0;
+                       })
+    MESSAGE_HANDLER_EX(WM_MULTISELECT_OFF,
+                       [this](UINT uMsg, WPARAM wParam, LPARAM lParam) {
+                           m_selected_grids_operator = multiSelectOff;
                            return 0;
                        })
     MESSAGE_HANDLER_EX(WM_TRAYICON, onTrayIcon)
     CHAIN_MSG_MAP(CBufferedPaintImpl<MainFrame>)
-    if (m_icon_guard) {
+    if (m_icon_guard) [[likely]] {
         CHAIN_MSG_MAP_MEMBER((*m_icon_guard))
     }
 
@@ -83,11 +98,15 @@ class MainFrame final : public BorderLessWindow<MainFrame>,
     void moveToMousePos();
     void switchToPrevProfile();
     void switchToNextProfile();
+    static void multiSelectOn(std::set<size_t> &, std::set<size_t> &&);
+    static void multiSelectOff(std::set<size_t> &, std::set<size_t> &&);
     ProfileHandle m_profile;
     HilightRect m_hilight;
-    std::optional<CRect> m_target_area;
+    std::set<size_t> m_selected_grids;
     std::optional<TrayIcon<1>> m_tray_icon;
     std::optional<IconGuard> m_icon_guard;
     std::vector<std::wstring> m_profile_paths;
     std::vector<std::wstring>::const_iterator m_profile_paths_iter;
+    using GridsOp = void (*)(std::set<size_t> &, std::set<size_t> &&);
+    GridsOp m_selected_grids_operator{ multiSelectOff };
 };

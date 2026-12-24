@@ -53,3 +53,10 @@ void MainFrame::moveToMousePos() {
 
     SetWindowPos(nullptr, winRect, SWP_NOACTIVATE);
 }
+
+void MainFrame::multiSelectOn(std::set<size_t> &lhs, std::set<size_t> &&rhs) {
+    lhs.insert_range(std::move(rhs));
+}
+void MainFrame::multiSelectOff(std::set<size_t> &lhs, std::set<size_t> &&rhs) {
+    lhs = std::move(rhs);
+}

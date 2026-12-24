@@ -9,7 +9,7 @@ HilightRect::HilightRect(const CRect &rect)
       m_shadow_pen(CreatePen(PS_SOLID, SHADOW_WIDTH, COLOR)) {
 }
 
-HilightRect::HilightRect(HilightRect &&rhs)
+HilightRect::HilightRect(HilightRect &&rhs) noexcept
     : m_rect(rhs.m_rect),
       m_shadow_offset(0),
       m_border_pen(nullptr),
@@ -18,7 +18,7 @@ HilightRect::HilightRect(HilightRect &&rhs)
     m_shadow_pen.Attach(rhs.m_shadow_pen.Detach());
 }
 
-HilightRect &HilightRect::operator=(HilightRect &&rhs) {
+HilightRect &HilightRect::operator=(HilightRect &&rhs) noexcept {
     if (this == &rhs) {
         return *this;
     }

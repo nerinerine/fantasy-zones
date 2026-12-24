@@ -22,7 +22,7 @@ void MouseLLEventCallBack(ffi_cif *cif,
     auto &user_state = *static_cast<UserState *>(user_data);
 
     // 取出入参
-    std::span<void *> arg_ptr_view{ args, KeyboardEventHook::ARG_SIZE };
+    std::span<void *> arg_ptr_view{ args, AltEventHook::ARG_SIZE };
     auto nCode = *static_cast<int *>(gsl::at(arg_ptr_view, 0));
     auto wParam = *static_cast<WPARAM *>(gsl::at(arg_ptr_view, 1));
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
