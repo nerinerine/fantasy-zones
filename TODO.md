@@ -5,6 +5,5 @@
 ## features
 
 ## todo
-- 将全局鼠标钩子和ctrl钩子改为在显示gui时启用，关闭gui时禁用
 - 将连续滚动合并为一次输入
 - 调整clang-tidy
