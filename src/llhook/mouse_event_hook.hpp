@@ -1,17 +1,15 @@
 #pragma once
 
 #include <array>
-#include <memory>
 
 #include "ffi_closure_base.hpp"
 #include "hook_handle.hpp"
-#include "user_state.hpp"
 
 class MouseEventHook;
-using MouseEventHookBase = FfiClosureBase<MouseEventHook, UserState, 3>;
+using MouseEventHookBase = FfiClosureBase<MouseEventHook, HWND, 3>;
 class MouseEventHook : public MouseEventHookBase {
   public:
-    MouseEventHook(std::shared_ptr<UserState> &user_state);
+    MouseEventHook(HWND message_target);
     MouseEventHook(const MouseEventHook &) = delete;
     MouseEventHook(MouseEventHook &&) noexcept;
     MouseEventHook &operator=(const MouseEventHook &) = delete;

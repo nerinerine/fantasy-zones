@@ -18,7 +18,7 @@ void keyboardLLEventCallBack(ffi_cif *cif,
                              void **args,
                              void *user_data) {
     // 取出user_state引用
-    auto &user_state = *static_cast<UserState *>(user_data);
+    auto &user_state = AltEventHookBase::parseUserData(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, AltEventHook::ARG_SIZE };

@@ -19,7 +19,7 @@ void ctrlLLEventCallBack(ffi_cif *cif,
                          void **args,
                          void *user_data) {
     // 取出user_state引用
-    auto &user_state = *static_cast<UserState *>(user_data);
+    auto &message_target = CtrlEventHookBase::parseUserData(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, CtrlEventHook::ARG_SIZE };
@@ -31,16 +31,10 @@ void ctrlLLEventCallBack(ffi_cif *cif,
         const auto pKeyBoard = std::bit_cast<KBDLLHOOKSTRUCT *>(lParam);
         if (pKeyBoard->vkCode == VK_LCONTROL) [[unlikely]] {
             if (wParam == WM_KEYDOWN || wParam == WM_SYSKEYDOWN) {
-                ::PostMessage(user_state.message_target,
-                              WM_MULTISELECT_ON,
-                              0,
-                              0);
+                ::PostMessage(message_target, WM_MULTISELECT_ON, 0, 0);
             } else if (wParam == WM_KEYUP || wParam == WM_SYSKEYUP)
                 [[unlikely]] {
-                ::PostMessage(user_state.message_target,
-                              WM_MULTISELECT_OFF,
-                              0,
-                              0);
+                ::PostMessage(message_target, WM_MULTISELECT_OFF, 0, 0);
             }
         }
     }
@@ -50,8 +44,8 @@ void ctrlLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-CtrlEventHook::CtrlEventHook(std::shared_ptr<UserState> &user_state)
-    : CtrlEventHookBase(user_state),
+CtrlEventHook::CtrlEventHook(HWND &message_target)
+    : CtrlEventHookBase(std::make_shared<HWND>(message_target)),
       m_hook(SetWindowsHookExW(WH_KEYBOARD_LL, //hook 目标
                                // NOLINTNEXTLINE:libffi保证了这确实是安全的
                                reinterpret_cast<HOOKPROC>(getCode()), // 回调

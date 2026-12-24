@@ -19,7 +19,7 @@ void MouseLLEventCallBack(ffi_cif *cif,
                           void **args,
                           void *user_data) {
     // 取出user_state引用
-    auto &user_state = *static_cast<UserState *>(user_data);
+    auto &message_target = MouseEventHookBase::parseUserData(user_data);
 
     // 取出入参
     std::span<void *> arg_ptr_view{ args, MouseEventHook::ARG_SIZE };
@@ -28,13 +28,13 @@ void MouseLLEventCallBack(ffi_cif *cif,
     auto lParam = *static_cast<LPARAM *>(gsl::at(arg_ptr_view, 2));
     // 真正的逻辑部分
     if (nCode == HC_ACTION && wParam == WM_MOUSEWHEEL) [[unlikely]] {
-        bool is_active = ::IsWindowVisible(user_state.message_target);
+        bool is_active = ::IsWindowVisible(message_target);
         if (is_active) [[unlikely]] {
             auto hook_info = std::bit_cast<MSLLHOOKSTRUCT *>(lParam);
             auto wheel_delta = std::bit_cast<short>(
                 HIWORD(hook_info->mouseData));
 
-            ::PostMessage(user_state.message_target,
+            ::PostMessage(message_target,
                           (wheel_delta > 0 ? WM_PREV_PROFILE : WM_NEXT_PROFILE),
                           0,
                           0);
@@ -46,8 +46,8 @@ void MouseLLEventCallBack(ffi_cif *cif,
 }
 } // namespace
 
-MouseEventHook::MouseEventHook(std::shared_ptr<UserState> &user_state)
-    : MouseEventHookBase(user_state),
+MouseEventHook::MouseEventHook(HWND message_target)
+    : MouseEventHookBase(std::make_shared<HWND>(message_target)),
       m_hook(SetWindowsHookExW(WH_MOUSE_LL, //hook 目标
                                // NOLINTNEXTLINE:libffi保证了这确实是安全的
                                reinterpret_cast<HOOKPROC>(getCode()), // 回调
