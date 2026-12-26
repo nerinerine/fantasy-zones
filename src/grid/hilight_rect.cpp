@@ -1,7 +1,5 @@
 #include "hilight_rect.hpp"
 
-#include <cmath>
-
 HilightRect::HilightRect(const CRect &rect)
     : m_rect(rect),
       m_shadow_offset(0),
@@ -49,5 +47,5 @@ void HilightRect::draw(WTL::CDCHandle hdc) {
                      static_cast<int>(point_counts.size()));
 
     // 递增偏移
-    m_shadow_offset = std::fmod(m_shadow_offset + SHADOW_STEP, SHADOW_SPACE);
+    m_shadow_offset = (m_shadow_offset + SHADOW_STEP) % SHADOW_SPACE;
 }

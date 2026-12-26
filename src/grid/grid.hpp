@@ -1,19 +1,22 @@
 #pragma once
 #include <vector>
 
-#include "../helper/stdafx.hpp"
-#include <gdiplusenums.h>
-#include <gdiplustypes.h>
+#include <atltypes.h>
+#include <atlbase.h>
+#include <atlapp.h>
+#include <atlgdi.h>
 
 class GridItem final {
   public:
     static constexpr int BORDER = 5;
+    static constexpr int AXIS_DIVISIONS = 10000;
 
-    GridItem(const RectF &hit_rect);
+    // 单位为对应视口的1/10000
+    GridItem(const CRect &hit_rect);
     GridItem(const GridItem &) = delete;
-    GridItem(GridItem &&);
+    GridItem(GridItem &&) noexcept;
     GridItem &operator=(const GridItem &) = delete;
-    GridItem &operator=(GridItem &&);
+    GridItem &operator=(GridItem &&) noexcept;
     ~GridItem() = default;
     // 计算内部矩形
     [[nodiscard]] auto innerRect(const CRect &calc_area) const -> CRect;
@@ -23,8 +26,7 @@ class GridItem final {
     void draw(const CRect &calc_area, WTL::CDCHandle hdc) const;
 
   private:
-    double m_shadow_offset;
-    RectF m_hit_rect;
+    CRect m_hit_rect;
     // 这俩类怎么是只能移动不能拷贝的啊（恼）
     // 我要报警了！
     // TMraii类给我写好了啊！

@@ -1,8 +1,8 @@
 #include "atlinfo.hpp"
 #include <spdlog/spdlog.h>
 
-constexpr auto WINDOW_WIDTH_SCALE = 0.25;
-constexpr auto WINDOW_HEIGHT_SCALE = 0.25;
+constexpr auto WINDOW_WIDTH_SCALE = 4;
+constexpr auto WINDOW_HEIGHT_SCALE = 4;
 
 [[nodiscard]] auto getMousePos() -> CPoint {
     CPoint pt;
@@ -26,6 +26,6 @@ auto getWorkArea() -> CRect {
 }
 
 auto getWindowSize(CSize screen_size) -> CSize {
-    return CSize{ static_cast<int>(screen_size.cx * WINDOW_WIDTH_SCALE),
-                  static_cast<int>(screen_size.cy * WINDOW_HEIGHT_SCALE) };
+    return CSize{ screen_size.cx / WINDOW_WIDTH_SCALE,
+                  screen_size.cy / WINDOW_HEIGHT_SCALE };
 }

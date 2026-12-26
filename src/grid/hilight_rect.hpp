@@ -25,7 +25,7 @@ class HilightRect {
   private:
     [[nodiscard]] std::vector<CPoint> calcPoints() const;
     CRect m_rect;
-    double m_shadow_offset;
+    int m_shadow_offset;
     WTL::CPen m_border_pen;
     WTL::CPen m_shadow_pen;
 };

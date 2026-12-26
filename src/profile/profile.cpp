@@ -12,7 +12,7 @@
 constexpr size_t PRE_RESERVE_SIZE = 64;
 
 namespace {
-void configRectFWith(RectF *const hit_rect, yyjson_val *config_item) {
+void configRectWith(CRect *const hit_rect, yyjson_val *config_item) {
     if (!yyjson_is_obj(config_item)) {
         return;
     }
@@ -25,29 +25,46 @@ void configRectFWith(RectF *const hit_rect, yyjson_val *config_item) {
     while ((key = yyjson_obj_iter_next(&iter))) [[likely]] {
         // 通过key取出val
         val = yyjson_obj_iter_get_val(key);
-        if (!yyjson_is_num(val)) {
+        if (!yyjson_is_int(val)) {
             continue;
         }
 
         // 真正实现逻辑的部分
         std::string_view key_view{ yyjson_get_str(key), yyjson_get_len(key) };
 
-        if (key_view == "x") {
-            hit_rect->X = static_cast<REAL>(yyjson_get_num(val));
-        } else if (key_view == "y") {
-            hit_rect->Y = static_cast<REAL>(yyjson_get_num(val));
-        } else if (key_view == "w") {
-            hit_rect->Width = static_cast<REAL>(yyjson_get_num(val));
-        } else if (key_view == "h") {
-            hit_rect->Height = static_cast<REAL>(yyjson_get_num(val));
+        if (key_view == "left") {
+            hit_rect->left = static_cast<LONG>(yyjson_get_int(val));
+        } else if (key_view == "top") {
+            hit_rect->top = static_cast<LONG>(yyjson_get_int(val));
+        } else if (key_view == "right") {
+            hit_rect->right = static_cast<LONG>(yyjson_get_int(val));
+        } else if (key_view == "bottom") {
+            hit_rect->bottom = static_cast<LONG>(yyjson_get_int(val));
         }
+    }
+
+    constexpr auto isValid = [](LONG min, LONG max) noexcept {
+        return 0 <= min && min <= max && max <= GridItem::AXIS_DIVISIONS;
+    };
+
+    if (!isValid(hit_rect->left, hit_rect->right) ||
+        !isValid(hit_rect->top, hit_rect->bottom)) [[unlikely]] {
+        spdlog::warn("there is a grid out of boundary,{{"
+                     "left:{},"
+                     "top:{},"
+                     "right:{},"
+                     "bottom:{}}}",
+                     hit_rect->left,
+                     hit_rect->top,
+                     hit_rect->right,
+                     hit_rect->bottom);
     }
 }
 
 GridItem genGridWith(yyjson_val *const config_item) {
     // 一些模板代码
     yyjson_val *key{}, *val{};
-    RectF rect;
+    CRect rect;
     yyjson_obj_iter iter = yyjson_obj_iter_with(config_item);
     while ((key = yyjson_obj_iter_next(&iter))) [[likely]] {
         val = yyjson_obj_iter_get_val(key);
@@ -55,7 +72,7 @@ GridItem genGridWith(yyjson_val *const config_item) {
 
         // 真正实现逻辑的部分
         if (key_view == "hitRect") {
-            configRectFWith(&rect, val);
+            configRectWith(&rect, val);
         }
     }
     return GridItem{ rect };
