@@ -55,6 +55,10 @@ WinEventHook createWinEventHook(std::shared_ptr<UserState> user_state) {
     return { .closure = std::move(closure), .hook = std::move(hook) };
 }
 
+WinEventClosure::WinEventClosure(std::shared_ptr<UserState> user_state)
+    : WinEventClosure::Base(std::move(user_state)) {
+}
+
 // FfiClosureBase used
 
 std::array<ffi_type *, WinEventClosure::ARG_SIZE> &WinEventClosure::

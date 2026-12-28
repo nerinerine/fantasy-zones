@@ -38,7 +38,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
         m_icon_data->uID = genID();
     }
 
-    TrayIcon(TrayIcon &&rhs)
+    TrayIcon(TrayIcon &&rhs) noexcept
         : m_icon_data(std::move(rhs.m_icon_data)), m_visible(rhs.m_visible) {
         rhs.m_visible = false;
     }
@@ -53,7 +53,7 @@ template <unsigned int TYPE_ID> class TrayIcon {
         return *this;
     }
 
-    TrayIcon &operator=(TrayIcon &&rhs) {
+    TrayIcon &operator=(TrayIcon &&rhs) noexcept {
         if (this == &rhs) {
             return *this;
         }

@@ -7,14 +7,15 @@
 #include "hook_handle.hpp"
 #include "user_state.hpp"
 
-class AltClosure final
-    : public FfiClosureBase<AltClosure, UserState, 3> {
-    using Base = FfiClosureBase<AltClosure, UserState, 3>;
+class AltClosure final : public FfiClosureBase<AltClosure, UserState> {
+    using Base = FfiClosureBase<AltClosure, UserState>;
 
   public:
+    static constexpr size_t ARG_SIZE = 3;
     using Base::Base;
     using Base::getCode;
 
+    explicit AltClosure(std::shared_ptr<UserState> user_state);
     AltClosure(const AltClosure &) = delete;
     AltClosure &operator=(const AltClosure &) = delete;
     AltClosure(AltClosure &&) noexcept = default;
@@ -32,5 +33,5 @@ struct AltEventHook {
     UniqueHHOOK hook;
 };
 
-[[nodiscard]] AltEventHook
-createAltEventHook(std::shared_ptr<UserState> user_state);
+[[nodiscard]] AltEventHook createAltEventHook(
+    std::shared_ptr<UserState> user_state);

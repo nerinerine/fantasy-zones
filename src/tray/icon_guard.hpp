@@ -6,7 +6,7 @@
 
 class IconGuard {
   public:
-    IconGuard(NOTIFYICONDATAW *data) : m_bMsgHandled(), m_data(data) {
+    explicit IconGuard(NOTIFYICONDATAW *data) : m_bMsgHandled(), m_data(data) {
     }
 
     LRESULT onTaskbarCreated(UINT uMsg, WPARAM wParam, LPARAM lParam) {

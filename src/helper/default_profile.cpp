@@ -52,8 +52,13 @@ std::wstring createDefaultProfile() {
 
     const auto default_profile_path = std::filesystem::path{ PROFILE_DIR } /
                                       DEFAULT_PROFILE_NAME;
-    std::ofstream ofs{ default_profile_path,
-                       std::ios::binary | std::ios::trunc };
+    std::ofstream ofs{
+        default_profile_path,
+        // 应该是msvc标准库实现的原因，这两个enum被视为带符号int了
+        // 总之不管那些有的没的了——fuck u microsoft！
+        // NOLINTNEXTLINE (bugprone-signed-bitwise)
+        std::ios::binary | std::ios::trunc
+    };
     if (!ofs) {
         spdlog::error("can't create default profile");
         return {};

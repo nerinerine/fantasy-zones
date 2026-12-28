@@ -8,13 +8,15 @@
 #include "user_state.hpp"
 
 class WinEventClosure final
-    : public FfiClosureBase<WinEventClosure, UserState, 7> {
-    using Base = FfiClosureBase<WinEventClosure, UserState, 7>;
+    : public FfiClosureBase<WinEventClosure, UserState> {
+    using Base = FfiClosureBase<WinEventClosure, UserState>;
 
   public:
+    static constexpr size_t ARG_SIZE = 7;
     using Base::Base;
     using Base::getCode;
 
+    explicit WinEventClosure(std::shared_ptr<UserState> user_state);
     WinEventClosure(const WinEventClosure &) = delete;
     WinEventClosure &operator=(const WinEventClosure &) = delete;
     WinEventClosure(WinEventClosure &&) noexcept = default;

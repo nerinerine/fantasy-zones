@@ -68,10 +68,14 @@ void installMouseEventHook(MouseEventHook &event_hook) {
 }
 
 MouseEventHook createMouseEventHook(HWND message_target) {
-    MouseEventHook event_hook{
-        .closure = { std::make_shared<HWND>(message_target) }, .hook = {} };
+    MouseClosure closure{ std::make_shared<HWND>(message_target) };
+    MouseEventHook event_hook{ .closure = std::move(closure), .hook = {} };
     installMouseEventHook(event_hook);
     return event_hook;
+}
+
+MouseClosure::MouseClosure(std::shared_ptr<HWND> message_target)
+    : MouseClosure::Base(std::move(message_target)) {
 }
 
 // FfiClosureBase used

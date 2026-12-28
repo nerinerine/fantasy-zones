@@ -24,24 +24,35 @@ using FfiCallBack = void (*)(ffi_cif *cif,
                              void **args,
                              void *user_data);
 
-template <typename T, size_t ARG_SIZE>
+template <typename T>
 concept isFfiClosureHook = requires {
-    { T::getArgTypes() } -> std::same_as<std::array<ffi_type *, ARG_SIZE> &>;
+    { T::getArgTypes() } -> std::same_as<std::array<ffi_type *, T::ARG_SIZE> &>;
     { T::getReturnType() } -> std::same_as<ffi_type *>;
     { T::getCallBack() } -> std::same_as<FfiCallBack>;
 };
 
-template <typename TDerived, typename TUserData, size_t V_ARG_SIZE>
+template <typename TDerived, typename TUserData>
 class FfiClosureBase {
     // 用户**应当**自行保证在构造/析构函数中管理hook对象
   public:
-    static constexpr size_t ARG_SIZE = V_ARG_SIZE;
-    FfiClosureBase(std::shared_ptr<TUserData> user_data)
+    FfiClosureBase(const FfiClosureBase &) = delete;
+    FfiClosureBase &operator=(const FfiClosureBase &) = delete;
+
+    [[nodiscard]] void *getCode() {
+        return m_code;
+    }
+
+    static TUserData &parseUserData(void *ptr) {
+        return *static_cast<TUserData *>(ptr);
+    }
+
+  private:
+    friend TDerived;
+
+    explicit FfiClosureBase(std::shared_ptr<TUserData> user_data)
         : m_closure(nullptr, {}),
           m_cif(std::make_unique<ffi_cif>()),
           m_user_data(std::move(user_data)) {
-        static_assert(isFfiClosureHook<TDerived, ARG_SIZE>);
-
         auto &types = TDerived::getArgTypes();
         auto stat = ffi_prep_cif(m_cif.get(),
                                  FFI_DEFAULT_ABI,
@@ -64,7 +75,7 @@ class FfiClosureBase {
         stat = ffi_prep_closure_loc(m_closure.get(),
                                     m_cif.get(),
                                     TDerived::getCallBack(),
-                                    m_user_data.get(),
+                                    static_cast<void *>(m_user_data.get()),
                                     m_code);
         if (stat != FFI_OK) [[unlikely]] {
             spdlog::error("can't config closure:{}", static_cast<int>(stat));
@@ -94,21 +105,8 @@ class FfiClosureBase {
         return *this;
     }
 
-    FfiClosureBase(const FfiClosureBase &) = delete;
-    FfiClosureBase &operator=(const FfiClosureBase &) = delete;
-
-    static TUserData &parseUserData(void *ptr) {
-        return *static_cast<TUserData *>(ptr);
-    }
-
-  protected:
-    [[nodiscard]] void *getCode() {
-        return m_code;
-    }
-
     ~FfiClosureBase() = default;
 
-  private:
     void *m_code{};
     uniqueClosure m_closure;
     std::unique_ptr<ffi_cif> m_cif;

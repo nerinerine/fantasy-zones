@@ -1,17 +1,21 @@
 #pragma once
 
 #include <array>
+#include <memory>
 
 #include "ffi_closure_base.hpp"
 #include "hook_handle.hpp"
 
-class CtrlClosure final : public FfiClosureBase<CtrlClosure, HWND, 3> {
-    using Base = FfiClosureBase<CtrlClosure, HWND, 3>;
+class CtrlClosure final : public FfiClosureBase<CtrlClosure, HWND> {
+    using Base = FfiClosureBase<CtrlClosure, HWND>;
 
   public:
+    static constexpr size_t ARG_SIZE = 3;
     using Base::Base;
     using Base::getCode;
+    using Base::parseUserData;
 
+    explicit CtrlClosure(std::shared_ptr<HWND> message_target);
     CtrlClosure(const CtrlClosure &) = delete;
     CtrlClosure &operator=(const CtrlClosure &) = delete;
     CtrlClosure(CtrlClosure &&) noexcept = default;

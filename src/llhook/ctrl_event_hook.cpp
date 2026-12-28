@@ -66,11 +66,14 @@ void installCtrlEventHook(CtrlEventHook &event_hook) {
 }
 
 CtrlEventHook createCtrlEventHook(HWND message_target) {
-    CtrlEventHook event_hook{
-        .closure = { std::make_shared<HWND>(message_target) }, .hook = {}
-    };
+    CtrlClosure closure{ std::make_shared<HWND>(message_target) };
+    CtrlEventHook event_hook{ .closure = std::move(closure), .hook = {} };
     installCtrlEventHook(event_hook);
     return event_hook;
+}
+
+CtrlClosure::CtrlClosure(std::shared_ptr<HWND> message_target)
+    : CtrlClosure::Base(std::move(message_target)) {
 }
 
 // FfiClosureBase used

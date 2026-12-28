@@ -12,7 +12,7 @@ class GridItem final {
     static constexpr int AXIS_DIVISIONS = 10000;
 
     // 单位为对应视口的1/10000
-    GridItem(const CRect &hit_rect);
+    explicit GridItem(const CRect &hit_rect);
     GridItem(const GridItem &) = delete;
     GridItem(GridItem &&) noexcept;
     GridItem &operator=(const GridItem &) = delete;
@@ -38,7 +38,7 @@ using GridList = std::vector<GridItem>;
 
 class DrawHandle {
   public:
-    DrawHandle(WTL::CDCHandle);
+    explicit DrawHandle(WTL::CDCHandle);
     DrawHandle(const DrawHandle &) = delete;
     DrawHandle(DrawHandle &&) = delete;
     DrawHandle &operator=(const DrawHandle &) = delete;

@@ -1,18 +1,19 @@
 add_rules("mode.debug", "mode.release")
 -- 此处指定clang包以避免spdlog注入add_cxxflags("/utf-8")
-add_requires("spdlog",{configs = {toolchains = "clang"}})
-add_requires("yyjson",{configs = {toolchains = "clang"}})
+add_requires("spdlog")
+add_requires("yyjson")
 add_requires("microsoft-gsl")
 add_requires("libffi")
 
 add_repositories("local-repo pkgs")
 add_requires("wtl")
 
+set_toolchains("clang")
+
 target("fantasy_zones")
 
     set_languages("c++latest")
     set_kind("binary")
-    set_toolchains("clang")
     -- 去除程序运行时的命令行窗口
     add_rules("win.sdk.application")
 
@@ -27,7 +28,6 @@ target("fantasy_zones")
         add_cxflags("-ffast-math")
         add_cxflags("-fomit-frame-pointer","-fmerge-all-constants")
         add_cxflags("-ffunction-sections","-fdata-sections")
-        add_ldflags("-Wl,--gc-sections", "-s")
         -- 去除c++一些不太好用的特性
         add_cxxflags("-fno-rtti")
         add_cxflags("-fno-exceptions")

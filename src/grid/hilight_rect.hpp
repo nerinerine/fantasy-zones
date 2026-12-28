@@ -11,7 +11,7 @@ class HilightRect {
     static constexpr int SHADOW_SPACE = 8;
     static constexpr COLORREF COLOR = RGB(118, 159, 240);
 
-    HilightRect(const CRect &rect);
+    explicit HilightRect(const CRect &rect);
     HilightRect(const HilightRect &) = delete;
     HilightRect(HilightRect &&) noexcept;
     HilightRect &operator=(const HilightRect &) = delete;
@@ -25,7 +25,7 @@ class HilightRect {
   private:
     [[nodiscard]] std::vector<CPoint> calcPoints() const;
     CRect m_rect;
-    int m_shadow_offset;
+    int m_shadow_offset{ 0 };
     WTL::CPen m_border_pen;
     WTL::CPen m_shadow_pen;
 };

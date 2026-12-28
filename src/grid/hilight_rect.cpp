@@ -2,16 +2,12 @@
 
 HilightRect::HilightRect(const CRect &rect)
     : m_rect(rect),
-      m_shadow_offset(0),
       m_border_pen(CreatePen(PS_INSIDEFRAME, BORDER, COLOR)),
       m_shadow_pen(CreatePen(PS_SOLID, SHADOW_WIDTH, COLOR)) {
 }
 
 HilightRect::HilightRect(HilightRect &&rhs) noexcept
-    : m_rect(rhs.m_rect),
-      m_shadow_offset(0),
-      m_border_pen(nullptr),
-      m_shadow_pen(nullptr) {
+    : m_rect(rhs.m_rect), m_border_pen(nullptr), m_shadow_pen(nullptr) {
     m_border_pen.Attach(rhs.m_border_pen.Detach());
     m_shadow_pen.Attach(rhs.m_shadow_pen.Detach());
 }

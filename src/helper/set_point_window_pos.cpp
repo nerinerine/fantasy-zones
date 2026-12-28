@@ -1,6 +1,7 @@
 #include "set_point_window_pos.hpp"
 
 #include <ranges>
+#include <cstdint>
 
 #include <spdlog/spdlog.h>
 
@@ -18,17 +19,23 @@ void setPointWindowPos(const CRect rect) {
         spdlog::warn("error:no point window");
         return;
     }
-    LONG_PTR style = GetWindowLongPtrW(point_window, GWL_STYLE);
+
+    constexpr auto THICK_FRAME_ULL = static_cast<std::uintptr_t>(WS_THICKFRAME);
+    auto style = static_cast<std::uintptr_t>(
+        GetWindowLongPtrW(point_window, GWL_STYLE));
 
     for (const auto i : iota(0, 128)) {
-        if ((style & WS_THICKFRAME)) {
+        if ((style & THICK_FRAME_ULL)) {
             break;
         }
         point_window = GetParent(point_window);
+        if (!point_window) [[unlikely]] {
+            return;
+        }
         style = GetWindowLongPtr(point_window, GWL_STYLE);
     }
 
-    if (!(style & WS_THICKFRAME)) [[unlikely]] {
+    if (!(style & THICK_FRAME_ULL)) [[unlikely]] {
         // 要是一直找不到有边框的窗口那就摆烂了...
         return;
     }

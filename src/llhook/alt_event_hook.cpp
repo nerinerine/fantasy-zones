@@ -64,6 +64,10 @@ AltEventHook createAltEventHook(std::shared_ptr<UserState> user_state) {
     return { .closure = std::move(closure), .hook = std::move(hook) };
 }
 
+AltClosure::AltClosure(std::shared_ptr<UserState> user_state)
+    : AltClosure::Base(std::move(user_state)) {
+}
+
 // FfiClosureBase used
 
 std::array<ffi_type *, AltClosure::ARG_SIZE> &AltClosure::getArgTypes() {
