@@ -7,13 +7,10 @@ power toys中fancy zones的独立简化版本，c++实现，低内存、低cpu�
 图先欠着
 
 ## 构建
-1. 安装[xmake](https://github.com/xmake-io/xmake)、[windows sdk](https://learn.microsoft.com/en-us/windows/apps/windows-sdk/downloads)、[git](https://git-scm.com)和clang
-2. `git clone`
-3. `xmake f && xmake build`
-
-## AI 使用情况：
-在d指导的辅助下完成了给变量命名和查找win32api的工作
+1. 安装[xmake](https://github.com/xmake-io/xmake)、[Visual Studio Community](https://visualstudio.microsoft.com/zh-hans/vs/community/)、[git](https://git-scm.com)
+2. 在vs installer中勾选 C++ ATL for x64/x86 (最新 MSVC)、Windows 11 SDK和MSVC组件
+3. clone该项目
+4. `xmake f && xmake build`
 
 ## btw
 - 它理应是兼容多屏的，但我并没有测试过这一点
-- 在[todo](./TODO.md)里还有一堆活要干，但是现在这样其实也能用，那就以后再说罢...

@@ -5,5 +5,3 @@
 ## features
 
 ## todo
-- 将连续滚动合并为一次输入
-- 调整clang-tidy
