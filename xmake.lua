@@ -8,7 +8,8 @@ add_requires("libffi")
 add_repositories("local-repo pkgs")
 add_requires("wtl")
 
-set_toolchains("clang")
+-- 不，这不能移除对msvc的依赖
+-- set_toolchains("clang")
 
 target("fantasy_zones")
 
@@ -24,13 +25,13 @@ target("fantasy_zones")
         -- add_cxflags("-flto")
         -- add_ldflags("-flto")
         -- 加入一点优化参数
-        add_cxflags("-mtune=generic")
-        add_cxflags("-ffast-math")
-        add_cxflags("-fomit-frame-pointer","-fmerge-all-constants")
-        add_cxflags("-ffunction-sections","-fdata-sections")
+        set_fpmodels("fast")
+        add_cxflags("/Oy")
+        -- MSVC 没有合并所有常量的开关；/GF 合并字符串字面量，/Gy、/Gw 让函数和数据可被链接器折叠
+        add_cxflags("/GF", "/Gy", "/Gw")
         -- 去除c++一些不太好用的特性
-        add_cxxflags("-fno-rtti")
-        add_cxflags("-fno-exceptions")
+        add_cxxflags("/GR-")
+        set_exceptions("no-cxx")
         -- 倾向于体积优化
         set_optimize("smallest")
     end
