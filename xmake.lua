@@ -31,7 +31,8 @@ target("fantasy_zones")
         add_cxflags("/GF", "/Gy", "/Gw")
         -- 去除c++一些不太好用的特性
         add_cxxflags("/GR-")
-        set_exceptions("no-cxx")
+        add_cxxflags("/EHsc")
+        -- set_exceptions("no-cxx")
         -- 倾向于体积优化
         set_optimize("smallest")
     end

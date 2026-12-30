@@ -41,19 +41,23 @@ void setPointWindowPos(const CRect rect) {
     }
 
     CRect window_rect{}; //窗口的大小
-    CRect shadow_rect{}; //算上阴影之后窗口的真实大小
+    CRect frame_rect{};  //算上style之后窗口的真实大小
     GetWindowRect(point_window, &window_rect);
     DwmGetWindowAttribute(point_window,
                           DWMWA_EXTENDED_FRAME_BOUNDS,
-                          &shadow_rect,
+                          &frame_rect,
                           sizeof(CRect));
 
-    auto offset = (shadow_rect.Size() - window_rect.Size());
+    // frame与外框大小的差值
+    auto offset_size = (frame_rect.Size() - window_rect.Size());
+    offset_size = { offset_size.cx / 2, offset_size.cy / 2 };
 
-    offset = { offset.cx / 2, offset.cy / 2 };
+    // frame与外框坐标的差值
+    auto offset_point = frame_rect.CenterPoint() - window_rect.CenterPoint();
 
     auto to_rect = rect;
-    to_rect.DeflateRect(offset.cx, offset.cy);
+    to_rect = to_rect - offset_point;
+    to_rect.DeflateRect(offset_size.cx, offset_size.cy);
 
     SetWindowPos(point_window,
                  nullptr,
